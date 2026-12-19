@@ -37,6 +37,25 @@
     ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
   </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<style>
+  /* 统一调大基准字号（默认是 16px，觉得还小可以直接改成 20px） */
+  html {
+    font-size: 18px !important;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* 防止 iPhone 点击输入框时因字号小于 16px 触发自动放大画面 */
+  input, select, textarea, button {
+    font-size: 16px;
+  }
+
+  @media (max-width: 640px) {
+    html {
+      font-size: 19px !important;
+    }
+  }
+</style>
 </head>
 <body class="min-h-screen bg-canvas text-zinc-100 font-sans selection:bg-zinc-700 selection:text-white">
 
