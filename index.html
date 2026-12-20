@@ -1,9 +1,18 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="dark">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>消费决策库 · 本地优先</title>
+  <script>
+    (function () {
+      try {
+        var mode = localStorage.getItem('consumer_db_theme_v1') || 'system';
+        var isDark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', isDark);
+      } catch (e) {}
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -15,17 +24,39 @@
             mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
           },
           colors: {
-            canvas: '#0b0b0d',
-            card: '#131316',
-            cardHover: '#19191e',
-            borderSubtle: '#232329',
-            borderFocus: '#3f3f4a',
+            canvas: 'rgb(var(--bg-canvas-rgb) / <alpha-value>)',
+            card: 'rgb(var(--bg-card-rgb) / <alpha-value>)',
+            cardHover: 'rgb(var(--bg-card-hover-rgb) / <alpha-value>)',
+            borderSubtle: 'rgb(var(--border-subtle-rgb) / <alpha-value>)',
+            borderFocus: 'rgb(var(--border-focus-rgb) / <alpha-value>)',
           }
         }
       }
     };
   </script>
   <style>
+    :root {
+      --bg-canvas-rgb: 246 247 249;
+      --bg-card-rgb: 255 255 255;
+      --bg-card-hover-rgb: 249 250 251;
+      --border-subtle-rgb: 228 228 231;
+      --border-focus-rgb: 161 161 170;
+      --scrollbar-track: #f6f7f9;
+      --scrollbar-thumb: #d4d4d8;
+      --scrollbar-thumb-hover: #a1a1aa;
+      color-scheme: light;
+    }
+    html.dark {
+      --bg-canvas-rgb: 11 11 13;
+      --bg-card-rgb: 19 19 22;
+      --bg-card-hover-rgb: 25 25 30;
+      --border-subtle-rgb: 35 35 41;
+      --border-focus-rgb: 63 63 74;
+      --scrollbar-track: #0b0b0d;
+      --scrollbar-thumb: #27272a;
+      --scrollbar-thumb-hover: #3f3f46;
+      color-scheme: dark;
+    }
     html {
       font-size: 18px !important;
       -webkit-text-size-adjust: 100%;
@@ -39,34 +70,33 @@
       }
     }
     body {
-      background-color: #0b0b0d;
-      color: #f4f4f5;
+      background-color: rgb(var(--bg-canvas-rgb));
       -webkit-font-smoothing: antialiased;
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0b0b0d; }
-    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+    ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+    ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
   </style>
 </head>
-<body class="min-h-screen bg-canvas text-zinc-100 font-sans selection:bg-zinc-700 selection:text-white">
+<body class="min-h-screen bg-canvas text-zinc-900 dark:text-zinc-100 font-sans selection:bg-zinc-300 dark:selection:bg-zinc-700 selection:text-zinc-900 dark:selection:text-white transition-colors duration-150">
 
   <!-- ==================== 顶部导航栏 ==================== -->
   <header class="sticky top-0 z-30 border-b border-borderSubtle bg-canvas/90 backdrop-blur-md">
     <div class="max-w-[1360px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-8 h-8 rounded-lg bg-zinc-900 border border-borderSubtle flex items-center justify-center text-emerald-400 font-semibold text-sm shrink-0">
+        <div class="w-8 h-8 rounded-lg bg-card border border-borderSubtle flex items-center justify-center text-emerald-600 dark:text-emerald-400 font-semibold text-sm shrink-0 shadow-xs">
           库
         </div>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-semibold tracking-tight text-zinc-100 leading-tight">消费决策库</h1>
-          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-zinc-400 mt-0.5">
+          <h1 class="text-base sm:text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 leading-tight">消费决策库</h1>
+          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
             <span id="headerStorageBadge" class="inline-flex items-center gap-1">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
               数据存储：当前浏览器 IndexedDB 本地存储
             </span>
-            <span class="text-zinc-600 hidden sm:inline">·</span>
-            <span id="headerEngineBadge" class="text-zinc-400 truncate max-w-[260px]">
+            <span class="text-zinc-400 dark:text-zinc-600 hidden sm:inline">·</span>
+            <span id="headerEngineBadge" class="text-zinc-500 dark:text-zinc-400 truncate max-w-[260px]">
               当前解析引擎：内置 Gemini 3 Flash 多模态模型
             </span>
           </div>
@@ -75,15 +105,20 @@
 
       <div class="flex items-center gap-2 flex-wrap">
         <button id="openCaptureBtn" type="button"
-          class="px-3.5 py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs sm:text-sm font-medium transition cursor-pointer inline-flex items-center gap-1.5">
+          class="px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-xs sm:text-sm font-medium transition cursor-pointer inline-flex items-center gap-1.5">
           <span>+ 记一笔</span>
         </button>
+        <button id="themeToggleBtn" type="button" title="切换外观主题（自动跟随系统 / 浅色 / 深色）"
+          class="px-3 py-2 rounded-lg bg-card hover:bg-cardHover border border-borderSubtle text-zinc-700 dark:text-zinc-200 text-xs sm:text-sm font-medium transition cursor-pointer inline-flex items-center gap-1.5">
+          <span id="themeToggleIcon" class="text-xs leading-none">◐</span>
+          <span id="themeToggleLabel">自动</span>
+        </button>
         <button id="openSettingsBtn" type="button"
-          class="px-3 py-2 rounded-lg bg-card hover:bg-cardHover border border-borderSubtle text-zinc-200 text-xs sm:text-sm font-medium transition cursor-pointer">
+          class="px-3 py-2 rounded-lg bg-card hover:bg-cardHover border border-borderSubtle text-zinc-700 dark:text-zinc-200 text-xs sm:text-sm font-medium transition cursor-pointer">
           备份 / 设置
         </button>
         <button id="headerClearAllBtn" type="button"
-          class="px-3 py-2 rounded-lg bg-red-950/30 hover:bg-red-950/60 border border-red-900/50 text-red-400 text-xs sm:text-sm font-medium transition cursor-pointer">
+          class="px-3 py-2 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 dark:bg-red-950/30 dark:hover:bg-red-950/60 dark:border-red-900/50 dark:text-red-400 text-xs sm:text-sm font-medium transition cursor-pointer">
           清空数据
         </button>
       </div>
@@ -95,35 +130,35 @@
     <!-- 筛选栏 -->
     <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-6">
       <div class="relative w-full lg:w-72 shrink-0">
-        <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg class="w-4 h-4 text-zinc-400 dark:text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
         </svg>
         <input id="searchInput" type="text" placeholder="搜索商品名、品牌、别名或标签"
-          class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-card border border-borderSubtle text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-borderFocus transition" />
+          class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-card border border-borderSubtle text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-borderFocus transition" />
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5">
         <div id="verdictTabs" class="inline-flex items-center p-1 rounded-full bg-card border border-borderSubtle overflow-x-auto max-w-full">
-          <button data-filter="all" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap bg-zinc-800 text-white">
+          <button data-filter="all" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap bg-zinc-900 text-white dark:bg-zinc-800 dark:text-white">
             全部
           </button>
-          <button data-filter="due" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap text-zinc-400 hover:text-zinc-200 inline-flex items-center gap-1.5">
+          <button data-filter="due" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200 inline-flex items-center gap-1.5">
             <span>待回访</span>
-            <span id="dueCountBadge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-amber-500/20 text-amber-300 border border-amber-500/30">0</span>
+            <span id="dueCountBadge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/30">0</span>
           </button>
-          <button data-filter="rebuy" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap text-zinc-400 hover:text-zinc-200">
+          <button data-filter="rebuy" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200">
             明确回购
           </button>
-          <button data-filter="avoid" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap text-zinc-400 hover:text-zinc-200">
+          <button data-filter="avoid" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200">
             避坑
           </button>
-          <button data-filter="meh" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap text-zinc-400 hover:text-zinc-200">
+          <button data-filter="meh" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200">
             平庸
           </button>
         </div>
 
         <select id="brandSelect"
-          class="px-3.5 py-2 rounded-xl bg-card border border-borderSubtle text-xs sm:text-sm text-zinc-200 focus:outline-none focus:border-borderFocus cursor-pointer min-w-[138px]">
+          class="px-3.5 py-2 rounded-xl bg-card border border-borderSubtle text-xs sm:text-sm text-zinc-800 dark:text-zinc-200 focus:outline-none focus:border-borderFocus cursor-pointer min-w-[138px]">
           <option value="all">所有品牌 (0)</option>
         </select>
       </div>
@@ -132,8 +167,8 @@
     <!-- 品牌聚合统计头 -->
     <section id="brandSummaryBar" class="hidden mb-5 p-4 rounded-2xl bg-card border border-borderSubtle flex flex-wrap items-center justify-between gap-3">
       <div>
-        <div class="text-xs text-zinc-400">品牌画像聚合</div>
-        <div id="brandSummaryTitle" class="text-base font-semibold text-zinc-100 mt-0.5"></div>
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">品牌画像聚合</div>
+        <div id="brandSummaryTitle" class="text-base font-semibold text-zinc-900 dark:text-zinc-100 mt-0.5"></div>
       </div>
       <div id="brandSummaryStats" class="flex flex-wrap items-center gap-4 text-xs sm:text-sm"></div>
     </section>
@@ -142,33 +177,34 @@
     <section id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></section>
 
     <!-- 空状态 -->
-    <section id="emptyState" class="hidden py-24 px-4 text-center rounded-2xl border border-dashed border-borderSubtle bg-card/40">
-      <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-zinc-900 border border-borderSubtle flex items-center justify-center text-zinc-500">
+    <section id="emptyState" class="hidden py-24 px-4 text-center rounded-2xl border border-dashed border-borderSubtle bg-card/60 dark:bg-card/40">
+      <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-canvas border border-borderSubtle flex items-center justify-center text-zinc-400 dark:text-zinc-500">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
         </svg>
       </div>
-      <p id="emptyStateTitle" class="text-sm sm:text-base font-medium text-zinc-200">暂无商品记录，点击右上角「记一笔」</p>
+      <p id="emptyStateTitle" class="text-sm sm:text-base font-medium text-zinc-800 dark:text-zinc-200">暂无商品记录，点击右上角「记一笔」</p>
       <p class="text-xs text-zinc-500 mt-1.5">直接语音口述或传小票截图，AI 自动整理成档案并仅存于本地浏览器。</p>
       <button id="emptyCaptureBtn" type="button"
-        class="mt-5 px-4 py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs sm:text-sm font-medium transition cursor-pointer">
+        class="mt-5 px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-xs sm:text-sm font-medium transition cursor-pointer">
         + 记下第一件商品
       </button>
     </section>
   </main>
 
-  <!-- ==================== 统一语音 / 图文录入 抽屉弹窗 ==================== -->
-  <div id="captureModal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="w-full sm:max-w-2xl max-h-[92vh] bg-card border border-borderSubtle rounded-t-2xl sm:rounded-2xl flex flex-col overflow-hidden shadow-2xl">
-      <datalist id="brandDatalist"></datalist>
+  <!-- 全局品牌自动补全列表 -->
+  <datalist id="brandDatalist"></datalist>
 
+  <!-- ==================== 统一语音 / 图文录入 抽屉弹窗 ==================== -->
+  <div id="captureModal" class="hidden fixed inset-0 z-40 bg-black/40 dark:bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-2xl max-h-[92vh] bg-card border border-borderSubtle rounded-t-2xl sm:rounded-2xl flex flex-col overflow-hidden shadow-2xl">
       <!-- 弹窗头 -->
       <div class="px-5 py-4 border-b border-borderSubtle flex items-center justify-between gap-2">
         <div>
-          <h2 class="text-base font-semibold text-zinc-100">记一笔</h2>
-          <p id="captureEngineInfo" class="text-[11px] text-zinc-400 mt-0.5">当前解析引擎：内置 Gemini 3 Flash 多模态模型 · 数据仅存本地 IndexedDB</p>
+          <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">记一笔</h2>
+          <p id="captureEngineInfo" class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">当前解析引擎：内置 Gemini 3 Flash 多模态模型 · 数据仅存本地 IndexedDB</p>
         </div>
-        <button id="closeCaptureBtn" type="button" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 cursor-pointer">
+        <button id="closeCaptureBtn" type="button" class="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800 cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
@@ -177,20 +213,20 @@
       <div class="p-5 overflow-y-auto space-y-4 flex-1">
         <!-- 主输入：语音听写 / 文字口述 -->
         <div>
-          <label class="block text-xs text-zinc-400 mb-1.5">语音听写 / 文字口述（刚买的或以前买过的都可以直接说）</label>
+          <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1.5">语音听写 / 文字口述（刚买的或以前买过的都可以直接说）</label>
           <textarea id="aiRawText" rows="3" placeholder="例如：去年在优衣库买的摇粒绒L码，149元，穿了一冬天很舒服，以后还会回购..."
-            class="w-full px-3.5 py-2.5 rounded-xl bg-canvas border border-borderSubtle text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-borderFocus"></textarea>
+            class="w-full px-3.5 py-2.5 rounded-xl bg-canvas border border-borderSubtle text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-600 focus:outline-none focus:border-borderFocus"></textarea>
         </div>
 
         <!-- 可选附带图片 -->
         <div class="flex flex-wrap items-center gap-2">
-          <button id="pickGalleryBtn" type="button" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-borderSubtle text-xs text-zinc-200 cursor-pointer">
+          <button id="pickGalleryBtn" type="button" class="px-3 py-1.5 rounded-lg bg-canvas hover:bg-zinc-200/70 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-borderSubtle text-xs text-zinc-700 dark:text-zinc-200 cursor-pointer">
             相册选图
           </button>
-          <button id="takePhotoBtn" type="button" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-borderSubtle text-xs text-zinc-200 cursor-pointer">
+          <button id="takePhotoBtn" type="button" class="px-3 py-1.5 rounded-lg bg-canvas hover:bg-zinc-200/70 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-borderSubtle text-xs text-zinc-700 dark:text-zinc-200 cursor-pointer">
             拍照
           </button>
-          <button id="clearAiImagesBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs text-zinc-400 hover:text-zinc-200 cursor-pointer">
+          <button id="clearAiImagesBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200 cursor-pointer">
             清空图片
           </button>
           <span id="aiImageCount" class="ml-auto text-xs text-zinc-500 font-mono">0 / 4 张</span>
@@ -204,7 +240,7 @@
         <!-- 操作按钮行 -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
           <button id="manualQuickDraftBtn" type="button"
-            class="text-xs text-zinc-400 hover:text-zinc-200 underline underline-offset-4 cursor-pointer">
+            class="text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200 underline underline-offset-4 cursor-pointer">
             跳过识别，直接手填
           </button>
           <button id="runAiExtractBtn" type="button"
@@ -219,22 +255,22 @@
         <!-- 精简后的可编辑草稿确认区 -->
         <div id="draftReviewArea" class="hidden space-y-3 pt-3 border-t border-borderSubtle">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-semibold text-zinc-100">核对内容后入库</h3>
-            <span id="draftItemCount" class="text-xs text-zinc-400 font-mono"></span>
+            <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">核对内容后入库</h3>
+            <span id="draftItemCount" class="text-xs text-zinc-500 dark:text-zinc-400 font-mono"></span>
           </div>
           <div id="draftItemsContainer" class="space-y-3"></div>
 
           <!-- 原始 JSON 调试展开框 -->
           <details id="rawJsonDetails" class="rounded-xl bg-canvas border border-borderSubtle p-3">
-            <summary class="text-xs text-zinc-400 cursor-pointer select-none hover:text-zinc-200">查看模型原始返回 JSON</summary>
-            <pre id="rawModelJsonBox" class="mt-2 text-[11px] font-mono text-zinc-300 whitespace-pre-wrap break-all max-h-56 overflow-y-auto"></pre>
+            <summary class="text-xs text-zinc-500 dark:text-zinc-400 cursor-pointer select-none hover:text-zinc-900 dark:hover:text-zinc-200">查看模型原始返回 JSON</summary>
+            <pre id="rawModelJsonBox" class="mt-2 text-[11px] font-mono text-zinc-700 dark:text-zinc-300 whitespace-pre-wrap break-all max-h-56 overflow-y-auto"></pre>
           </details>
 
           <div class="flex justify-end gap-2 pt-1">
-            <button id="discardDraftBtn" type="button" class="px-3.5 py-2 rounded-lg bg-zinc-900 border border-borderSubtle text-xs sm:text-sm text-zinc-300 hover:text-white cursor-pointer">
+            <button id="discardDraftBtn" type="button" class="px-3.5 py-2 rounded-lg bg-canvas border border-borderSubtle text-xs sm:text-sm text-zinc-600 hover:text-zinc-900 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:text-white cursor-pointer">
               放弃
             </button>
-            <button id="confirmDraftSaveBtn" type="button" class="px-4 py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs sm:text-sm font-medium cursor-pointer">
+            <button id="confirmDraftSaveBtn" type="button" class="px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-xs sm:text-sm font-medium cursor-pointer">
               确认入库
             </button>
           </div>
@@ -244,50 +280,100 @@
   </div>
 
   <!-- ==================== 商品详情与评价时间轴 弹窗 ==================== -->
-  <div id="detailModal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="detailModal" class="hidden fixed inset-0 z-40 bg-black/40 dark:bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="w-full sm:max-w-2xl max-h-[92vh] bg-card border border-borderSubtle rounded-t-2xl sm:rounded-2xl flex flex-col overflow-hidden shadow-2xl">
       <div class="px-5 py-4 border-b border-borderSubtle flex items-start justify-between gap-3">
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <span id="detailBrand" class="text-xs text-zinc-400"></span>
+            <span id="detailBrand" class="text-xs text-zinc-500 dark:text-zinc-400"></span>
+            <span id="detailCategoryBadge" class="text-[11px] text-zinc-400 dark:text-zinc-500"></span>
             <span id="detailVerdictBadge" class="text-xs font-medium"></span>
           </div>
-          <h2 id="detailName" class="text-lg font-semibold text-zinc-100 mt-0.5 break-words"></h2>
+          <h2 id="detailName" class="text-lg font-semibold text-zinc-900 dark:text-zinc-100 mt-0.5 break-words"></h2>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="detailDeleteProductBtn" type="button"
-            class="px-2.5 py-1.5 rounded-lg bg-red-950/40 hover:bg-red-900/60 border border-red-900/50 text-red-400 text-xs font-medium cursor-pointer">
-            删除商品
+          <button id="detailEditProductBtn" type="button"
+            class="px-2.5 py-1.5 rounded-lg bg-canvas hover:bg-zinc-200/70 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-borderSubtle text-zinc-700 dark:text-zinc-200 text-xs font-medium cursor-pointer">
+            编辑信息
           </button>
-          <button id="closeDetailBtn" type="button" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 cursor-pointer">
+          <button id="detailDeleteProductBtn" type="button"
+            class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 dark:bg-red-950/40 dark:hover:bg-red-900/60 dark:border-red-900/50 dark:text-red-400 text-xs font-medium cursor-pointer">
+            删除
+          </button>
+          <button id="closeDetailBtn" type="button" class="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800 cursor-pointer">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
       </div>
 
       <div class="p-5 overflow-y-auto space-y-6 flex-1">
+        <!-- 编辑商品基础信息表单 -->
+        <div id="editProductForm" class="hidden p-4 rounded-xl bg-canvas border border-borderFocus space-y-3">
+          <div class="text-xs font-semibold text-zinc-800 dark:text-zinc-200">修改商品信息</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-zinc-500 dark:text-zinc-400 mb-1">商品名称 *</label>
+              <input id="epName" type="text" placeholder="商品名称"
+                class="w-full px-2.5 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-borderFocus" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-zinc-500 dark:text-zinc-400 mb-1">品牌（留空则清除）</label>
+              <input id="epBrand" type="text" list="brandDatalist" placeholder="如：优衣库"
+                class="w-full px-2.5 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-borderFocus" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-zinc-500 dark:text-zinc-400 mb-1">粗品类</label>
+              <select id="epCategory" class="w-full px-2.5 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-borderFocus">
+                <option value="apparel">服饰 (apparel)</option>
+                <option value="food">食品饮料 (food)</option>
+                <option value="household">日用百货 (household)</option>
+                <option value="personal_care">个护美妆 (personal_care)</option>
+                <option value="shoes_bags">鞋靴箱包 (shoes_bags)</option>
+                <option value="digital">数码电子 (digital)</option>
+                <option value="home">家居器具 (home)</option>
+                <option value="other">其他 (other)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-zinc-500 dark:text-zinc-400 mb-1">细分品类（可选）</label>
+              <input id="epSubcategory" type="text" placeholder="如：摇粒绒 / 酱油"
+                class="w-full px-2.5 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-borderFocus" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] text-zinc-500 dark:text-zinc-400 mb-1">成分 / 参数标签（用逗号分隔，如 面料:纯棉, 尺码:L）</label>
+            <input id="epAttrs" type="text" placeholder="面料:100%聚酯纤维, 尺码:L, 版型:宽松"
+              class="w-full px-2.5 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-borderFocus" />
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button id="cancelEditProductBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200 cursor-pointer">取消</button>
+            <button id="saveEditProductBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-xs font-medium cursor-pointer">保存修改</button>
+          </div>
+        </div>
+
         <!-- 商品参数标签 -->
         <div id="detailAttrs" class="flex flex-wrap gap-2"></div>
 
         <!-- 购买记录区 -->
         <div class="space-y-2.5">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-semibold text-zinc-200">购买记录</h3>
-            <button id="toggleAddPurchaseBtn" type="button" class="text-xs text-emerald-400 hover:text-emerald-300 cursor-pointer">
-              + 记一次复购
+            <h3 class="text-sm font-semibold text-zinc-800 dark:text-zinc-200">购买记录</h3>
+            <button id="toggleAddPurchaseBtn" type="button" class="text-xs text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 cursor-pointer">
+              + 记一次购买
             </button>
           </div>
 
           <div id="addPurchaseForm" class="hidden p-3.5 rounded-xl bg-canvas border border-borderSubtle space-y-2.5">
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <input id="rpPrice" type="number" step="0.01" placeholder="实付总价 ¥" class="px-2.5 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-100" />
-              <input id="rpQty" type="number" min="1" value="1" placeholder="数量" class="px-2.5 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-100" />
-              <input id="rpDate" type="date" class="px-2.5 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-100" />
-              <input id="rpChannel" type="text" placeholder="渠道/规格" class="px-2.5 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-100" />
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <input id="rpPrice" type="number" step="0.01" placeholder="实付总价 ¥" class="px-2.5 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-900 dark:text-zinc-100" />
+              <input id="rpQty" type="number" min="1" value="1" placeholder="数量" class="px-2.5 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-900 dark:text-zinc-100" />
+              <input id="rpDate" type="date" class="px-2.5 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-900 dark:text-zinc-100" />
+              <input id="rpChannel" type="text" placeholder="购买渠道（如京东）" class="px-2.5 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-900 dark:text-zinc-100" />
+              <input id="rpVariant" type="text" placeholder="规格/尺码（如L码黑色）" class="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-900 dark:text-zinc-100" />
             </div>
             <div class="flex justify-end gap-2">
-              <button id="cancelRepurchaseBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs text-zinc-400 hover:text-zinc-200 cursor-pointer">取消</button>
-              <button id="saveRepurchaseBtn" type="button" class="px-3 py-1 rounded-lg bg-zinc-100 text-zinc-950 text-xs font-medium cursor-pointer">保存购买记录</button>
+              <button id="cancelRepurchaseBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200 cursor-pointer">取消</button>
+              <button id="saveRepurchaseBtn" type="button" class="px-3 py-1 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs font-medium cursor-pointer">保存购买记录</button>
             </div>
           </div>
 
@@ -297,20 +383,20 @@
         <!-- 评价时间轴（只追加、不修改） -->
         <div class="space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-semibold text-zinc-200">评价时间轴（只追加日志）</h3>
+            <h3 class="text-sm font-semibold text-zinc-800 dark:text-zinc-200">评价时间轴（只追加日志）</h3>
             <span class="text-[11px] text-zinc-500">最新非空结论将自动更新商品状态</span>
           </div>
 
           <div class="p-3.5 rounded-xl bg-canvas border border-borderSubtle space-y-2.5">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <select id="evKind" class="px-3 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-200">
+              <select id="evKind" class="px-3 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-800 dark:text-zinc-200">
                 <option value="note">随时补充 (note)</option>
                 <option value="checkin_30">30 天回访 (checkin_30)</option>
                 <option value="checkin_90">90 天回访 (checkin_90)</option>
                 <option value="first_impression">初印象 (first_impression)</option>
                 <option value="skip">不用回访 (skip)</option>
               </select>
-              <select id="evVerdict" class="px-3 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-200">
+              <select id="evVerdict" class="px-3 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-800 dark:text-zinc-200">
                 <option value="">暂不下结论（保持原状）</option>
                 <option value="rebuy">明确回购</option>
                 <option value="meh">平庸可替代</option>
@@ -319,9 +405,9 @@
               </select>
             </div>
             <textarea id="evNote" rows="2" placeholder="记录使用感受、耐用度、尺码体会或换配方变化..."
-              class="w-full px-3 py-2 rounded-lg bg-card border border-borderSubtle text-xs sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-borderFocus"></textarea>
+              class="w-full px-3 py-2 rounded-lg bg-card border border-borderSubtle text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-600 focus:outline-none focus:border-borderFocus"></textarea>
             <div class="flex justify-end">
-              <button id="appendEventBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-medium cursor-pointer">
+              <button id="appendEventBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-xs font-medium cursor-pointer">
                 追加评价事件
               </button>
             </div>
@@ -334,11 +420,11 @@
   </div>
 
   <!-- ==================== 备份 / 设置 弹窗 ==================== -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="settingsModal" class="hidden fixed inset-0 z-40 bg-black/40 dark:bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="w-full sm:max-w-xl max-h-[92vh] bg-card border border-borderSubtle rounded-t-2xl sm:rounded-2xl flex flex-col overflow-hidden shadow-2xl">
       <div class="px-5 py-4 border-b border-borderSubtle flex items-center justify-between">
-        <h2 class="text-base font-semibold text-zinc-100">备份与设置</h2>
-        <button id="closeSettingsBtn" type="button" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 cursor-pointer">
+        <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">备份与设置</h2>
+        <button id="closeSettingsBtn" type="button" class="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800 cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
@@ -346,27 +432,27 @@
       <div class="p-5 overflow-y-auto space-y-5 flex-1 text-sm">
         <div class="p-4 rounded-xl bg-canvas border border-borderSubtle space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-zinc-200">本地存储状态</span>
-            <span id="persistStatusText" class="text-[11px] font-mono text-zinc-400">检测中...</span>
+            <span class="text-xs font-semibold text-zinc-800 dark:text-zinc-200">本地存储状态</span>
+            <span id="persistStatusText" class="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">检测中...</span>
           </div>
-          <p class="text-xs text-zinc-400">数据库：<span class="font-mono text-zinc-300">IndexedDB (consumer_db_v1)</span> · 仅存于当前浏览器本地。</p>
-          <p id="lastBackupText" class="text-xs text-amber-400">尚未进行过备份</p>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400">数据库：<span class="font-mono text-zinc-700 dark:text-zinc-300">IndexedDB (consumer_db_v1)</span> · 仅存于当前浏览器本地。</p>
+          <p id="lastBackupText" class="text-xs text-amber-600 dark:text-amber-400">尚未进行过备份</p>
         </div>
 
         <div class="p-4 rounded-xl bg-canvas border border-borderSubtle space-y-3">
-          <div class="text-xs font-semibold text-zinc-200">全量备份与合并恢复（JSON 备份包）</div>
-          <label class="inline-flex items-center gap-2 text-xs text-zinc-400 cursor-pointer">
-            <input id="includePrivateImages" type="checkbox" class="rounded border-zinc-600 bg-zinc-900" />
+          <div class="text-xs font-semibold text-zinc-800 dark:text-zinc-200">全量备份与合并恢复（JSON 备份包）</div>
+          <label class="inline-flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 cursor-pointer">
+            <input id="includePrivateImages" type="checkbox" class="rounded border-zinc-400 dark:border-zinc-600 bg-card dark:bg-zinc-900" />
             <span>导出时包含私有凭证图（默认不导出，API Key 永不导出）</span>
           </label>
           <div class="flex flex-wrap gap-2">
-            <button id="prepareBackupBtn" type="button" class="px-3.5 py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-medium cursor-pointer">
+            <button id="prepareBackupBtn" type="button" class="px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-xs font-medium cursor-pointer">
               1. 生成备份文件
             </button>
             <button id="downloadBackupBtn" type="button" class="hidden px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium cursor-pointer">
               2. 分享 / 保存备份文件
             </button>
-            <button id="importBackupBtn" type="button" class="px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-borderSubtle text-zinc-200 text-xs font-medium cursor-pointer">
+            <button id="importBackupBtn" type="button" class="px-3.5 py-2 rounded-lg bg-card hover:bg-cardHover dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-borderSubtle text-zinc-700 dark:text-zinc-200 text-xs font-medium cursor-pointer">
               导入并合并恢复
             </button>
             <input id="importBackupInput" type="file" accept=".json,application/json" class="hidden" />
@@ -375,46 +461,46 @@
 
         <div class="p-4 rounded-xl bg-canvas border border-borderSubtle space-y-3">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-zinc-200">多模态 AI 解析引擎</span>
-            <span id="settingsEngineBadge" class="text-[11px] font-mono text-emerald-400">内置 Gemini 3 Flash</span>
+            <span class="text-xs font-semibold text-zinc-800 dark:text-zinc-200">多模态 AI 解析引擎</span>
+            <span id="settingsEngineBadge" class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">内置 Gemini 3 Flash</span>
           </div>
           <div class="space-y-2">
-            <label class="block text-xs text-zinc-400">解析模式</label>
-            <select id="cfgEngineMode" class="w-full px-3 py-2 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-100">
+            <label class="block text-xs text-zinc-500 dark:text-zinc-400">解析模式</label>
+            <select id="cfgEngineMode" class="w-full px-3 py-2 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-900 dark:text-zinc-100">
               <option value="builtin_gemini">内置 Gemini 3 Flash 多模态模型（默认）</option>
               <option value="custom_openai">自定义 OpenAI 兼容接口（如 DeepSeek / 阿里云百炼 / 豆包）</option>
             </select>
           </div>
           <div id="customEndpointFields" class="hidden space-y-2.5 pt-1">
             <div>
-              <label class="block text-[11px] text-zinc-400 mb-1">接口地址 (Endpoint URL)</label>
+              <label class="block text-[11px] text-zinc-500 dark:text-zinc-400 mb-1">接口地址 (Endpoint URL)</label>
               <input id="cfgEndpoint" type="url" placeholder="https://api.deepseek.com/chat/completions"
-                class="w-full px-3 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs font-mono text-zinc-100" />
+                class="w-full px-3 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs font-mono text-zinc-900 dark:text-zinc-100" />
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
-                <label class="block text-[11px] text-zinc-400 mb-1">模型名称 (Model ID)</label>
+                <label class="block text-[11px] text-zinc-500 dark:text-zinc-400 mb-1">模型名称 (Model ID)</label>
                 <input id="cfgModel" type="text" placeholder="deepseek-chat"
-                  class="w-full px-3 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs font-mono text-zinc-100" />
+                  class="w-full px-3 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs font-mono text-zinc-900 dark:text-zinc-100" />
               </div>
               <div>
-                <label class="block text-[11px] text-zinc-400 mb-1">API Key（仅存本机，永不导出）</label>
+                <label class="block text-[11px] text-zinc-500 dark:text-zinc-400 mb-1">API Key（仅存本机，永不导出）</label>
                 <input id="cfgApiKey" type="password" placeholder="sk-..."
-                  class="w-full px-3 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs font-mono text-zinc-100" />
+                  class="w-full px-3 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs font-mono text-zinc-900 dark:text-zinc-100" />
               </div>
             </div>
           </div>
           <div class="flex justify-end">
-            <button id="saveSettingsBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-medium cursor-pointer">
+            <button id="saveSettingsBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-xs font-medium cursor-pointer">
               保存引擎设置
             </button>
           </div>
         </div>
 
-        <div class="p-4 rounded-xl bg-red-950/20 border border-red-900/40 flex flex-wrap items-center justify-between gap-3">
+        <div class="p-4 rounded-xl bg-red-50/70 border border-red-200 dark:bg-red-950/20 dark:border-red-900/40 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div class="text-xs font-semibold text-red-400">危险操作：清空全部数据</div>
-            <div class="text-[11px] text-zinc-400 mt-0.5">彻底抹除本地 IndexedDB 中的所有商品、品牌、购买与评价记录。</div>
+            <div class="text-xs font-semibold text-red-600 dark:text-red-400">危险操作：清空全部数据</div>
+            <div class="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5">彻底抹除本地 IndexedDB 中的所有商品、品牌、购买与评价记录。</div>
           </div>
           <button id="settingsClearAllBtn" type="button" class="px-3.5 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-medium cursor-pointer">
             清空全部数据
@@ -425,14 +511,14 @@
   </div>
 
   <!-- ==================== 自定义确认弹窗 ==================== -->
-  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/50 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-card border border-borderSubtle rounded-2xl p-5 shadow-2xl space-y-4">
       <div>
-        <h3 id="confirmTitle" class="text-base font-semibold text-zinc-100">确认操作</h3>
-        <p id="confirmMessage" class="text-xs sm:text-sm text-zinc-400 mt-1.5 leading-relaxed"></p>
+        <h3 id="confirmTitle" class="text-base font-semibold text-zinc-900 dark:text-zinc-100">确认操作</h3>
+        <p id="confirmMessage" class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 mt-1.5 leading-relaxed"></p>
       </div>
       <div class="flex justify-end gap-2">
-        <button id="confirmCancelBtn" type="button" class="px-3.5 py-2 rounded-lg bg-zinc-900 border border-borderSubtle text-xs sm:text-sm text-zinc-300 hover:text-white cursor-pointer">
+        <button id="confirmCancelBtn" type="button" class="px-3.5 py-2 rounded-lg bg-canvas border border-borderSubtle text-xs sm:text-sm text-zinc-600 hover:text-zinc-900 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:text-white cursor-pointer">
           取消
         </button>
         <button id="confirmOkBtn" type="button" class="px-3.5 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs sm:text-sm font-medium cursor-pointer">
@@ -454,13 +540,31 @@
     const STORES = ['brands', 'products', 'purchases', 'review_events', 'images'];
     const CFG_STORAGE_KEY = 'consumer_db_engine_cfg_v1';
     const LAST_BACKUP_KEY = 'consumer_db_last_backup_at';
+    const THEME_STORAGE_KEY = 'consumer_db_theme_v1';
+
+    const THEME_META = {
+      system: { label: '自动', icon: '◐', next: 'light', toast: '外观已切换为：浅色' },
+      light:  { label: '浅色', icon: '☀', next: 'dark',  toast: '外观已切换为：深色' },
+      dark:   { label: '深色', icon: '☾', next: 'system', toast: '外观已切换为：跟随系统' },
+    };
 
     const VERDICT_META = {
-      rebuy: { label: '明确回购', cls: 'text-emerald-400' },
-      avoid: { label: '避坑', cls: 'text-red-400' },
-      meh: { label: '平庸', cls: 'text-amber-400' },
+      rebuy:   { label: '明确回购', cls: 'text-emerald-600 dark:text-emerald-400' },
+      avoid:   { label: '避坑', cls: 'text-red-600 dark:text-red-400' },
+      meh:     { label: '平庸', cls: 'text-amber-600 dark:text-amber-400' },
       retired: { label: '已淘汰', cls: 'text-zinc-500' },
-      null: { label: '未定论', cls: 'text-zinc-400' },
+      null:    { label: '未定论', cls: 'text-zinc-500 dark:text-zinc-400' },
+    };
+
+    const CATEGORY_LABELS = {
+      apparel: '服饰',
+      food: '食品饮料',
+      household: '日用百货',
+      personal_care: '个护美妆',
+      shoes_bags: '鞋靴箱包',
+      digital: '数码电子',
+      home: '家居器具',
+      other: '其他',
     };
 
     const KIND_LABELS = {
@@ -525,13 +629,55 @@
       filterBrandId: 'all',
       searchQuery: '',
       activeDetailProductId: null,
+      editingPurchaseId: null,
       aiImages: [],
       pendingDraftItems: [],
       preparedBackupFile: null,
       engineConfig: loadEngineConfig(),
+      themeMode: loadThemeMode(),
     };
 
     const $ = (id) => document.getElementById(id);
+
+    // =========================================================================
+    // 1.5 主题管理（跟随系统 + 手动三态切换）
+    // =========================================================================
+    const systemDarkMql = window.matchMedia('(prefers-color-scheme: dark)');
+
+    function loadThemeMode() {
+      try {
+        const m = localStorage.getItem(THEME_STORAGE_KEY);
+        if (m && THEME_META[m]) return m;
+      } catch {}
+      return 'system';
+    }
+
+    function applyTheme(mode) {
+      appState.themeMode = THEME_META[mode] ? mode : 'system';
+      const isDark = appState.themeMode === 'dark' || (appState.themeMode === 'system' && systemDarkMql.matches);
+      document.documentElement.classList.toggle('dark', isDark);
+      const meta = THEME_META[appState.themeMode];
+      if ($('themeToggleIcon')) $('themeToggleIcon').textContent = meta.icon;
+      if ($('themeToggleLabel')) $('themeToggleLabel').textContent = meta.label;
+    }
+
+    function cycleThemeMode() {
+      const cur = THEME_META[appState.themeMode] || THEME_META.system;
+      const next = cur.next;
+      try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch {}
+      applyTheme(next);
+      showToast(cur.toast);
+    }
+
+    if (systemDarkMql.addEventListener) {
+      systemDarkMql.addEventListener('change', () => {
+        if (appState.themeMode === 'system') applyTheme('system');
+      });
+    } else if (systemDarkMql.addListener) {
+      systemDarkMql.addListener(() => {
+        if (appState.themeMode === 'system') applyTheme('system');
+      });
+    }
 
     // =========================================================================
     // 2. 工具函数
@@ -728,6 +874,7 @@
       pu.deleted_at = ts;
       pu.updated_at = ts;
       await Repo.put('purchases', pu);
+      if (appState.editingPurchaseId === purchaseId) appState.editingPurchaseId = null;
       await loadAllData();
       renderApp();
       if (appState.activeDetailProductId) renderDetailModal(appState.activeDetailProductId);
@@ -995,9 +1142,9 @@
         const avoidCount = bp.filter((p) => p.verdict === 'avoid').length;
         $('brandSummaryTitle').textContent = b ? b.name : '';
         $('brandSummaryStats').innerHTML = `
-          <span class="text-zinc-300">共 <strong>${bp.length}</strong> 款商品</span>
-          <span class="text-emerald-400">明确回购 <strong>${rebuyCount}</strong></span>
-          <span class="text-red-400">避坑 <strong>${avoidCount}</strong></span>
+          <span class="text-zinc-700 dark:text-zinc-300">共 <strong>${bp.length}</strong> 款商品</span>
+          <span class="text-emerald-600 dark:text-emerald-400">明确回购 <strong>${rebuyCount}</strong></span>
+          <span class="text-red-600 dark:text-red-400">避坑 <strong>${avoidCount}</strong></span>
         `;
         summaryBar.classList.remove('hidden');
       } else {
@@ -1027,30 +1174,30 @@
 
         const latestPaid = purchases.find((pu) => pu.price !== null && pu.price !== undefined);
         const attrsHtml = (p.attrs || []).slice(0, 4).map(
-          (a) => `<span class="px-2.5 py-0.5 rounded-full bg-zinc-900 border border-borderSubtle text-[11px] text-zinc-400">${escapeHtml(a.key)}: ${escapeHtml(a.value)}</span>`
+          (a) => `<span class="px-2.5 py-0.5 rounded-full bg-canvas border border-borderSubtle text-[11px] text-zinc-600 dark:text-zinc-400">${escapeHtml(a.key)}: ${escapeHtml(a.value)}</span>`
         ).join('');
 
         const card = document.createElement('article');
-        card.className = 'group rounded-2xl bg-card hover:bg-cardHover border border-borderSubtle p-4 flex flex-col justify-between transition cursor-pointer';
+        card.className = 'group rounded-2xl bg-card hover:bg-cardHover border border-borderSubtle p-4 flex flex-col justify-between transition cursor-pointer shadow-xs dark:shadow-none';
         card.innerHTML = `
           <div>
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs text-zinc-400 truncate">${escapeHtml(brand ? brand.name : '未标品牌')}</span>
+              <span class="text-xs text-zinc-500 dark:text-zinc-400 truncate">${escapeHtml(brand ? brand.name : '未标品牌')}</span>
               <div class="flex items-center gap-2 shrink-0">
-                ${dueStage ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-amber-500/15 text-amber-300 border border-amber-500/30">${dueStage === 'checkin_90' ? '90天待回访' : '30天待回访'}</span>` : ''}
+                ${dueStage ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30">${dueStage === 'checkin_90' ? '90天待回访' : '30天待回访'}</span>` : ''}
                 <span class="text-xs font-medium ${verdictMeta.cls}">${verdictMeta.label}</span>
                 <button type="button" data-del-id="${p.id}" title="删除商品"
-                  class="del-card-btn p-1 -mr-1 rounded-md text-zinc-500 hover:text-red-400 hover:bg-red-950/40 transition cursor-pointer">
+                  class="del-card-btn p-1 -mr-1 rounded-md text-zinc-400 hover:text-red-600 hover:bg-red-50 dark:text-zinc-500 dark:hover:text-red-400 dark:hover:bg-red-950/40 transition cursor-pointer">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                   </svg>
                 </button>
               </div>
             </div>
-            <h3 class="text-[15px] font-semibold text-zinc-100 mt-1.5 leading-snug line-clamp-2">${escapeHtml(p.name)}</h3>
+            <h3 class="text-[15px] font-semibold text-zinc-900 dark:text-zinc-100 mt-1.5 leading-snug line-clamp-2">${escapeHtml(p.name)}</h3>
             ${attrsHtml ? `<div class="flex flex-wrap gap-1.5 mt-3">${attrsHtml}</div>` : '<div class="h-4"></div>'}
           </div>
-          <div class="mt-4 pt-3 border-t border-borderSubtle flex items-center justify-between text-xs text-zinc-400">
+          <div class="mt-4 pt-3 border-t border-borderSubtle flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
             <span>已买 ${purchases.length} 次</span>
             <span>${latestPaid ? `最近实付 ¥${latestPaid.price}` : '暂无标价'}</span>
           </div>
@@ -1073,12 +1220,24 @@
     }
 
     // =========================================================================
-    // 7. 详情弹窗与时间轴
+    // 7. 详情弹窗、基础信息与购买记录编辑
     // =========================================================================
     function openDetailModal(productId) {
       appState.activeDetailProductId = productId;
+      appState.editingPurchaseId = null;
+      $('editProductForm').classList.add('hidden');
+      $('addPurchaseForm').classList.add('hidden');
       renderDetailModal(productId);
       $('detailModal').classList.remove('hidden');
+    }
+
+    function fillEditProductForm(p) {
+      const brand = p.brand_id ? appState.brands.find((b) => b.id === p.brand_id) : null;
+      $('epName').value = p.name || '';
+      $('epBrand').value = brand ? brand.name : '';
+      $('epCategory').value = p.category || 'other';
+      $('epSubcategory').value = p.subcategory || '';
+      $('epAttrs').value = (p.attrs || []).map((a) => `${a.key}:${a.value}`).join(', ');
     }
 
     function renderDetailModal(productId) {
@@ -1089,33 +1248,106 @@
       }
       const brand = p.brand_id ? appState.brands.find((b) => b.id === p.brand_id) : null;
       const vm = VERDICT_META[p.verdict || 'null'] || VERDICT_META.null;
+      const catText = CATEGORY_LABELS[p.category] || '';
+      const catFull = [catText, p.subcategory].filter(Boolean).join(' / ');
 
       $('detailBrand').textContent = brand ? brand.name : '未标品牌';
+      $('detailCategoryBadge').textContent = catFull ? `· ${catFull}` : '';
       $('detailVerdictBadge').textContent = vm.label;
       $('detailVerdictBadge').className = `text-xs font-medium ${vm.cls}`;
       $('detailName').textContent = p.name;
 
       $('detailAttrs').innerHTML = (p.attrs || []).length
-        ? p.attrs.map((a) => `<span class="px-2.5 py-1 rounded-full bg-canvas border border-borderSubtle text-xs text-zinc-300">${escapeHtml(a.key)}: ${escapeHtml(a.value)}</span>`).join('')
-        : '<span class="text-xs text-zinc-500">暂无参数标签</span>';
+        ? p.attrs.map((a) => `<span class="px-2.5 py-1 rounded-full bg-canvas border border-borderSubtle text-xs text-zinc-700 dark:text-zinc-300">${escapeHtml(a.key)}: ${escapeHtml(a.value)}</span>`).join('')
+        : '<span class="text-xs text-zinc-500">暂无成分或参数标签（点右上角「编辑信息」可补充）</span>';
 
       const purchases = appState.purchases
         .filter((pu) => !pu.deleted_at && pu.product_id === p.id)
         .sort((a, b) => ((b.bought_at || b.created_at) > (a.bought_at || a.created_at) ? 1 : -1));
 
       $('detailPurchasesList').innerHTML = purchases.length
-        ? purchases.map((pu) => `
-            <div class="p-3 rounded-xl bg-canvas border border-borderSubtle flex items-center justify-between gap-2 text-xs">
-              <div class="space-y-0.5">
-                <div class="text-zinc-200 font-medium">
-                  ${pu.bought_at || '日期未填'} · ${pu.price !== null && pu.price !== undefined ? `实付 ¥${pu.price}` : '暂无标价'} ${pu.quantity > 1 ? `× ${pu.quantity}` : ''}
+        ? purchases.map((pu) => {
+            if (appState.editingPurchaseId === pu.id) {
+              return `
+                <div class="p-3.5 rounded-xl bg-canvas border border-borderFocus space-y-2.5" data-edit-pu-form="${pu.id}">
+                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <input data-epu="price" type="number" step="0.01" value="${pu.price ?? ''}" placeholder="实付总价 ¥"
+                      class="px-2.5 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-900 dark:text-zinc-100" />
+                    <input data-epu="quantity" type="number" min="1" value="${pu.quantity || 1}" placeholder="数量"
+                      class="px-2.5 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-900 dark:text-zinc-100" />
+                    <input data-epu="bought_at" type="date" value="${escapeHtml(pu.bought_at || '')}"
+                      class="px-2.5 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-900 dark:text-zinc-100" />
+                    <input data-epu="channel" type="text" value="${escapeHtml(pu.channel || '')}" placeholder="购买渠道"
+                      class="px-2.5 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-900 dark:text-zinc-100" />
+                    <input data-epu="variant" type="text" value="${escapeHtml(pu.variant || '')}" placeholder="规格/尺码"
+                      class="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-900 dark:text-zinc-100" />
+                  </div>
+                  <div class="flex justify-end gap-2">
+                    <button type="button" data-cancel-epu="${pu.id}" class="cancel-epu-btn px-2.5 py-1 rounded-lg text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200 cursor-pointer">取消</button>
+                    <button type="button" data-save-epu="${pu.id}" class="save-epu-btn px-3 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-xs font-medium cursor-pointer">保存</button>
+                  </div>
                 </div>
-                <div class="text-zinc-500">${escapeHtml(pu.channel || '未填渠道')} ${pu.variant ? `· ${escapeHtml(pu.variant)}` : ''}</div>
+              `;
+            }
+            return `
+              <div class="p-3 rounded-xl bg-canvas border border-borderSubtle flex items-center justify-between gap-2 text-xs">
+                <div class="space-y-0.5 min-w-0">
+                  <div class="text-zinc-800 dark:text-zinc-200 font-medium">
+                    ${pu.bought_at || '日期未填'} · ${pu.price !== null && pu.price !== undefined ? `实付 ¥${pu.price}` : '暂无标价'} ${pu.quantity > 1 ? `× ${pu.quantity}` : ''}
+                  </div>
+                  <div class="text-zinc-500 truncate">${escapeHtml(pu.channel || '未填渠道')} ${pu.variant ? `· ${escapeHtml(pu.variant)}` : ''}</div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-edit-pu="${pu.id}" class="edit-pu-btn px-2 py-1 rounded-md text-zinc-500 hover:text-zinc-900 hover:bg-zinc-200/70 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800 cursor-pointer">编辑</button>
+                  <button type="button" data-del-pu="${pu.id}" class="del-pu-btn px-2 py-1 rounded-md text-zinc-400 hover:text-red-600 hover:bg-red-50 dark:text-zinc-500 dark:hover:text-red-400 dark:hover:bg-red-950/40 cursor-pointer">删除</button>
+                </div>
               </div>
-              <button type="button" data-del-pu="${pu.id}" class="del-pu-btn px-2 py-1 rounded-md text-zinc-500 hover:text-red-400 hover:bg-red-950/40 cursor-pointer">删除</button>
-            </div>
-          `).join('')
+            `;
+          }).join('')
         : '<div class="text-xs text-zinc-500 py-2">暂无购买记录</div>';
+
+      $('detailPurchasesList').querySelectorAll('.edit-pu-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.editingPurchaseId = btn.dataset.editPu;
+          renderDetailModal(productId);
+        });
+      });
+
+      $('detailPurchasesList').querySelectorAll('.cancel-epu-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.editingPurchaseId = null;
+          renderDetailModal(productId);
+        });
+      });
+
+      $('detailPurchasesList').querySelectorAll('.save-epu-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const puId = btn.dataset.saveEpu;
+          const form = $('detailPurchasesList').querySelector(`[data-edit-pu-form="${puId}"]`);
+          const pu = appState.purchases.find((x) => x.id === puId);
+          if (!form || !pu) return;
+
+          const priceStr = form.querySelector('[data-epu="price"]').value.trim();
+          const qtyVal = Math.max(1, Number(form.querySelector('[data-epu="quantity"]').value) || 1);
+          const boughtAt = form.querySelector('[data-epu="bought_at"]').value || null;
+          const channel = form.querySelector('[data-epu="channel"]').value.trim();
+          const variant = form.querySelector('[data-epu="variant"]').value.trim();
+
+          pu.price = priceStr !== '' ? Number(priceStr) : null;
+          pu.quantity = qtyVal;
+          pu.bought_at = boughtAt;
+          pu.channel = channel;
+          pu.variant = variant;
+          pu.updated_at = nowISO();
+
+          await Repo.put('purchases', pu);
+          appState.editingPurchaseId = null;
+          await loadAllData();
+          renderApp();
+          renderDetailModal(productId);
+          showToast('已更新购买记录');
+        });
+      });
 
       $('detailPurchasesList').querySelectorAll('.del-pu-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -1135,13 +1367,13 @@
             return `
               <div class="p-3 rounded-xl bg-canvas border border-borderSubtle space-y-1 text-xs">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="font-medium text-zinc-300">${KIND_LABELS[ev.kind] || ev.kind}</span>
+                  <span class="font-medium text-zinc-700 dark:text-zinc-300">${KIND_LABELS[ev.kind] || ev.kind}</span>
                   <div class="flex items-center gap-2">
                     ${evm ? `<span class="font-medium ${evm.cls}">${evm.label}</span>` : ''}
                     <span class="text-zinc-500 font-mono">${(ev.at || '').slice(0, 10)}</span>
                   </div>
                 </div>
-                ${ev.note ? `<p class="text-zinc-400 leading-relaxed">${escapeHtml(ev.note)}</p>` : ''}
+                ${ev.note ? `<p class="text-zinc-600 dark:text-zinc-400 leading-relaxed">${escapeHtml(ev.note)}</p>` : ''}
               </div>
             `;
           }).join('')
@@ -1158,7 +1390,7 @@
         <div class="relative rounded-xl overflow-hidden border border-borderSubtle bg-canvas">
           <img src="${img.dataUrl}" class="w-full h-24 object-cover" alt="素材" />
           <button type="button" data-rm-img="${i}" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/75 text-zinc-200 text-xs flex items-center justify-center cursor-pointer">×</button>
-          <div class="px-2 py-1 text-[10px] font-mono text-zinc-400 truncate">${img.width}×${img.height} · ${(img.size/1024).toFixed(0)}KB</div>
+          <div class="px-2 py-1 text-[10px] font-mono text-zinc-500 dark:text-zinc-400 truncate">${img.width}×${img.height} · ${(img.size/1024).toFixed(0)}KB</div>
         </div>
       `).join('');
       box.querySelectorAll('[data-rm-img]').forEach((btn) => {
@@ -1212,20 +1444,20 @@
         return `
           <div class="draft-card p-3.5 rounded-xl bg-canvas border border-borderSubtle space-y-2.5" data-idx="${idx}">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-zinc-300">商品 #${idx + 1}</span>
-              <button type="button" data-rm-draft="${idx}" class="text-xs text-red-400 hover:text-red-300 cursor-pointer">移除</button>
+              <span class="text-xs font-medium text-zinc-700 dark:text-zinc-300">商品 #${idx + 1}</span>
+              <button type="button" data-rm-draft="${idx}" class="text-xs text-red-600 hover:text-red-500 dark:text-red-400 dark:hover:text-red-300 cursor-pointer">移除</button>
             </div>
 
             <!-- 核心高频字段（默认展示） -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <input data-f="product_name" type="text" value="${escapeHtml(it.product_name || '')}" placeholder="商品名称（必填）"
-                class="px-2.5 py-2 rounded-lg bg-card border ${missingName ? 'border-amber-500/70' : 'border-borderSubtle'} text-xs text-zinc-100 focus:outline-none focus:border-borderFocus" />
+                class="px-2.5 py-2 rounded-lg bg-card border ${missingName ? 'border-amber-500/70' : 'border-borderSubtle'} text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-borderFocus" />
               <input data-f="brand_name" type="text" list="brandDatalist" value="${escapeHtml(it.brand?.name || '')}" placeholder="品牌（可选）"
-                class="px-2.5 py-2 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-100 focus:outline-none focus:border-borderFocus" />
+                class="px-2.5 py-2 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-borderFocus" />
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <select data-f="verdict" class="px-2.5 py-2 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-100 focus:outline-none focus:border-borderFocus">
+              <select data-f="verdict" class="px-2.5 py-2 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-borderFocus">
                 <option value="" ${verdictVal === '' ? 'selected' : ''}>结论：未定论</option>
                 <option value="rebuy" ${verdictVal === 'rebuy' ? 'selected' : ''}>明确回购</option>
                 <option value="meh" ${verdictVal === 'meh' ? 'selected' : ''}>平庸可替代</option>
@@ -1233,21 +1465,21 @@
                 <option value="retired" ${verdictVal === 'retired' ? 'selected' : ''}>已淘汰</option>
               </select>
               <input data-f="review_note" type="text" value="${escapeHtml(reviewNote)}" placeholder="评价 / 体验备注（可选）"
-                class="sm:col-span-2 px-2.5 py-2 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-100 focus:outline-none focus:border-borderFocus" />
+                class="sm:col-span-2 px-2.5 py-2 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-borderFocus" />
             </div>
 
             <!-- 低频字段折叠区 -->
-            <details class="rounded-lg bg-card/60 border border-borderSubtle/80 px-3 py-2">
-              <summary class="text-xs text-zinc-400 cursor-pointer select-none hover:text-zinc-200">${escapeHtml(detailSummary)}</summary>
+            <details class="rounded-lg bg-card/80 dark:bg-card/60 border border-borderSubtle/80 px-3 py-2">
+              <summary class="text-xs text-zinc-500 dark:text-zinc-400 cursor-pointer select-none hover:text-zinc-900 dark:hover:text-zinc-200">${escapeHtml(detailSummary)}</summary>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2.5 pt-2 border-t border-borderSubtle/60">
                 <input data-f="total_price" type="number" step="0.01" value="${it.total_price ?? ''}" placeholder="实付总价 ¥（可选）"
-                  class="px-2.5 py-1.5 rounded-lg bg-canvas border border-borderSubtle text-xs text-zinc-100" />
+                  class="px-2.5 py-1.5 rounded-lg bg-canvas border border-borderSubtle text-xs text-zinc-900 dark:text-zinc-100" />
                 <input data-f="bought_at" type="date" value="${escapeHtml(it.bought_at || '')}"
-                  class="px-2.5 py-1.5 rounded-lg bg-canvas border border-borderSubtle text-xs text-zinc-100" />
+                  class="px-2.5 py-1.5 rounded-lg bg-canvas border border-borderSubtle text-xs text-zinc-900 dark:text-zinc-100" />
                 <input data-f="channel" type="text" value="${escapeHtml(it.channel || '')}" placeholder="购买渠道（如京东/山姆）"
-                  class="px-2.5 py-1.5 rounded-lg bg-canvas border border-borderSubtle text-xs text-zinc-100" />
+                  class="px-2.5 py-1.5 rounded-lg bg-canvas border border-borderSubtle text-xs text-zinc-900 dark:text-zinc-100" />
                 <input data-f="attrs" type="text" value="${escapeHtml(attrsStr)}" placeholder="参数标签，如 面料:纯棉, 尺码:L"
-                  class="px-2.5 py-1.5 rounded-lg bg-canvas border border-borderSubtle text-xs text-zinc-100" />
+                  class="px-2.5 py-1.5 rounded-lg bg-canvas border border-borderSubtle text-xs text-zinc-900 dark:text-zinc-100" />
               </div>
             </details>
           </div>
@@ -1308,6 +1540,8 @@
     // 10. 事件绑定与启动
     // =========================================================================
     function bindEvents() {
+      $('themeToggleBtn').onclick = cycleThemeMode;
+
       const openCapture = () => {
         $('captureModal').classList.remove('hidden');
         $('draftReviewArea').classList.add('hidden');
@@ -1328,7 +1562,11 @@
         $('settingsModal').classList.remove('hidden');
       };
       $('closeSettingsBtn').onclick = () => $('settingsModal').classList.add('hidden');
-      $('closeDetailBtn').onclick = () => $('detailModal').classList.add('hidden');
+      $('closeDetailBtn').onclick = () => {
+        appState.editingPurchaseId = null;
+        $('editProductForm').classList.add('hidden');
+        $('detailModal').classList.add('hidden');
+      };
 
       const handleClearAll = async () => {
         const ok = await showConfirm(
@@ -1359,9 +1597,9 @@
           appState.filterVerdict = btn.dataset.filter;
           document.querySelectorAll('.filter-pill').forEach((b) => {
             const active = b === btn;
-            b.classList.toggle('bg-zinc-800', active);
-            b.classList.toggle('text-white', active);
-            b.classList.toggle('text-zinc-400', !active);
+            b.className = active
+              ? 'filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap bg-zinc-900 text-white dark:bg-zinc-800 dark:text-white inline-flex items-center gap-1.5'
+              : 'filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200 inline-flex items-center gap-1.5';
           });
           renderApp();
         });
@@ -1404,7 +1642,7 @@
         const banner = $('aiStatusBanner');
         btn.disabled = true;
         btn.textContent = '识别中...';
-        banner.className = 'p-3 rounded-xl text-xs border bg-zinc-900 border-borderSubtle text-zinc-300';
+        banner.className = 'p-3 rounded-xl text-xs border bg-canvas border-borderSubtle text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300';
         banner.textContent = '正在识别商品信息与评价，请稍候...';
 
         try {
@@ -1413,16 +1651,16 @@
           const parsed = JSON.parse(cleaned);
           const items = Array.isArray(parsed.items) ? parsed.items : [];
           if (!items.length) {
-            banner.className = 'p-3 rounded-xl text-xs border bg-amber-950/40 border-amber-800/50 text-amber-300';
+            banner.className = 'p-3 rounded-xl text-xs border bg-amber-50 border-amber-200 text-amber-800 dark:bg-amber-950/40 dark:border-amber-800/50 dark:text-amber-300';
             banner.textContent = '未能识别出商品，你可以点「跳过识别，直接手填」。';
             renderDraftReview([], JSON.stringify(parsed, null, 2));
           } else {
-            banner.className = 'p-3 rounded-xl text-xs border bg-emerald-950/40 border-emerald-800/50 text-emerald-300';
+            banner.className = 'p-3 rounded-xl text-xs border bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/40 dark:border-emerald-800/50 dark:text-emerald-300';
             banner.textContent = `识别完成，共 ${items.length} 件商品。核对无误后直接点「确认入库」。`;
             renderDraftReview(items, JSON.stringify(parsed, null, 2));
           }
         } catch (err) {
-          banner.className = 'p-3 rounded-xl text-xs border bg-red-950/40 border-red-800/50 text-red-300';
+          banner.className = 'p-3 rounded-xl text-xs border bg-red-50 border-red-200 text-red-700 dark:bg-red-950/40 dark:border-red-800/50 dark:text-red-300';
           banner.textContent = `识别失败：${err.message}（可点左侧「跳过识别，直接手填」）`;
         } finally {
           btn.disabled = false;
@@ -1529,6 +1767,48 @@
         showToast(`已入库 ${cards.length} 件商品`);
       };
 
+      // 详情页：编辑商品基础信息
+      $('detailEditProductBtn').onclick = () => {
+        const p = appState.products.find((x) => x.id === appState.activeDetailProductId);
+        if (!p) return;
+        const form = $('editProductForm');
+        if (form.classList.contains('hidden')) {
+          fillEditProductForm(p);
+          form.classList.remove('hidden');
+        } else {
+          form.classList.add('hidden');
+        }
+      };
+
+      $('cancelEditProductBtn').onclick = () => {
+        $('editProductForm').classList.add('hidden');
+      };
+
+      $('saveEditProductBtn').onclick = async () => {
+        const pid = appState.activeDetailProductId;
+        const p = appState.products.find((x) => x.id === pid);
+        if (!p) return;
+        const name = $('epName').value.trim();
+        if (!name) {
+          showToast('商品名称不能为空');
+          return;
+        }
+        const brandId = await findOrCreateBrand($('epBrand').value);
+        p.name = name;
+        p.brand_id = brandId;
+        p.category = $('epCategory').value || 'other';
+        p.subcategory = $('epSubcategory').value.trim() || null;
+        p.attrs = parseAttrsString($('epAttrs').value);
+        p.updated_at = nowISO();
+
+        await Repo.put('products', p);
+        $('editProductForm').classList.add('hidden');
+        await loadAllData();
+        renderApp();
+        renderDetailModal(pid);
+        showToast('已更新商品信息');
+      };
+
       // 详情页：删除商品、记复购、追加评价事件
       $('detailDeleteProductBtn').onclick = () => {
         const p = appState.products.find((x) => x.id === appState.activeDetailProductId);
@@ -1558,7 +1838,7 @@
           price: priceStr !== '' ? Number(priceStr) : null,
           bought_at: $('rpDate').value || todayYYYYMMDD(),
           channel: $('rpChannel').value.trim(),
-          variant: '',
+          variant: $('rpVariant').value.trim(),
           image_ids: [],
           created_at: ts,
           updated_at: ts,
@@ -1566,6 +1846,7 @@
         });
         $('rpPrice').value = '';
         $('rpChannel').value = '';
+        $('rpVariant').value = '';
         $('addPurchaseForm').classList.add('hidden');
         await loadAllData();
         renderApp();
@@ -1712,6 +1993,7 @@
     // 11. 应用初始化
     // =========================================================================
     window.addEventListener('DOMContentLoaded', async () => {
+      applyTheme(appState.themeMode);
       appState.db = await openDB();
       await loadAllData();
       updateEngineBadges();
