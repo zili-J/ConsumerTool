@@ -26,36 +26,28 @@
     };
   </script>
   <style>
+    html {
+      font-size: 18px !important;
+      -webkit-text-size-adjust: 100%;
+    }
+    input, select, textarea, button {
+      font-size: 16px;
+    }
+    @media (max-width: 640px) {
+      html {
+        font-size: 19px !important;
+      }
+    }
     body {
       background-color: #0b0b0d;
       color: #f4f4f5;
       -webkit-font-smoothing: antialiased;
     }
-    /* Custom subtle dark scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #0b0b0d; }
     ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
   </style>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<style>
-  /* 统一调大基准字号（默认是 16px，觉得还小可以直接改成 20px） */
-  html {
-    font-size: 18px !important;
-    -webkit-text-size-adjust: 100%;
-  }
-
-  /* 防止 iPhone 点击输入框时因字号小于 16px 触发自动放大画面 */
-  input, select, textarea, button {
-    font-size: 16px;
-  }
-
-  @media (max-width: 640px) {
-    html {
-      font-size: 19px !important;
-    }
-  }
-</style>
 </head>
 <body class="min-h-screen bg-canvas text-zinc-100 font-sans selection:bg-zinc-700 selection:text-white">
 
@@ -84,7 +76,7 @@
       <div class="flex items-center gap-2 flex-wrap">
         <button id="openCaptureBtn" type="button"
           class="px-3.5 py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs sm:text-sm font-medium transition cursor-pointer inline-flex items-center gap-1.5">
-          <span>+ 录入 / 回填</span>
+          <span>+ 记一笔</span>
         </button>
         <button id="openSettingsBtn" type="button"
           class="px-3 py-2 rounded-lg bg-card hover:bg-cardHover border border-borderSubtle text-zinc-200 text-xs sm:text-sm font-medium transition cursor-pointer">
@@ -100,9 +92,8 @@
 
   <!-- ==================== 主内容区 ==================== -->
   <main class="max-w-[1360px] mx-auto px-4 sm:px-6 py-5 sm:py-6">
-    <!-- 筛选栏（严格对齐暗色极简布局） -->
+    <!-- 筛选栏 -->
     <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-6">
-      <!-- 左侧搜索框 -->
       <div class="relative w-full lg:w-72 shrink-0">
         <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
@@ -111,7 +102,6 @@
           class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-card border border-borderSubtle text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-borderFocus transition" />
       </div>
 
-      <!-- 右侧分段胶囊筛选 + 品牌下拉 -->
       <div class="flex flex-wrap items-center gap-2.5">
         <div id="verdictTabs" class="inline-flex items-center p-1 rounded-full bg-card border border-borderSubtle overflow-x-auto max-w-full">
           <button data-filter="all" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap bg-zinc-800 text-white">
@@ -139,7 +129,7 @@
       </div>
     </section>
 
-    <!-- 品牌聚合统计头（选中特定品牌时显示） -->
+    <!-- 品牌聚合统计头 -->
     <section id="brandSummaryBar" class="hidden mb-5 p-4 rounded-2xl bg-card border border-borderSubtle flex flex-wrap items-center justify-between gap-3">
       <div>
         <div class="text-xs text-zinc-400">品牌画像聚合</div>
@@ -151,29 +141,31 @@
     <!-- 商品卡片网格 -->
     <section id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></section>
 
-    <!-- 干净的空状态（绝不预置任何假数据） -->
+    <!-- 空状态 -->
     <section id="emptyState" class="hidden py-24 px-4 text-center rounded-2xl border border-dashed border-borderSubtle bg-card/40">
       <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-zinc-900 border border-borderSubtle flex items-center justify-center text-zinc-500">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
         </svg>
       </div>
-      <p id="emptyStateTitle" class="text-sm sm:text-base font-medium text-zinc-200">暂无商品记录，点击右上角录入或存量回填</p>
-      <p class="text-xs text-zinc-500 mt-1.5">所有数据均保存在当前浏览器 IndexedDB 本地，不会预置任何演示数据。</p>
+      <p id="emptyStateTitle" class="text-sm sm:text-base font-medium text-zinc-200">暂无商品记录，点击右上角「记一笔」</p>
+      <p class="text-xs text-zinc-500 mt-1.5">直接语音口述或传小票截图，AI 自动整理成档案并仅存于本地浏览器。</p>
       <button id="emptyCaptureBtn" type="button"
         class="mt-5 px-4 py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs sm:text-sm font-medium transition cursor-pointer">
-        + 立即录入第一件商品
+        + 记下第一件商品
       </button>
     </section>
   </main>
 
-  <!-- ==================== 录入 / 解析 抽屉弹窗 ==================== -->
+  <!-- ==================== 统一语音 / 图文录入 抽屉弹窗 ==================== -->
   <div id="captureModal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="w-full sm:max-w-2xl max-h-[92vh] bg-card border border-borderSubtle rounded-t-2xl sm:rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+      <datalist id="brandDatalist"></datalist>
+
       <!-- 弹窗头 -->
       <div class="px-5 py-4 border-b border-borderSubtle flex items-center justify-between gap-2">
         <div>
-          <h2 class="text-base font-semibold text-zinc-100">录入 / 存量回填</h2>
+          <h2 class="text-base font-semibold text-zinc-100">记一笔</h2>
           <p id="captureEngineInfo" class="text-[11px] text-zinc-400 mt-0.5">当前解析引擎：内置 Gemini 3 Flash 多模态模型 · 数据仅存本地 IndexedDB</p>
         </div>
         <button id="closeCaptureBtn" type="button" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 cursor-pointer">
@@ -181,173 +173,69 @@
         </button>
       </div>
 
-      <!-- 模式切换 Tab -->
-      <div class="px-5 pt-3.5 flex gap-2 border-b border-borderSubtle pb-3">
-        <button id="tabAiBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-zinc-100 text-zinc-950 cursor-pointer transition">
-          拍照 / 截图 AI 解析
-        </button>
-        <button id="tabManualBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-borderSubtle cursor-pointer transition">
-          手动录入 / 存量回填
-        </button>
-      </div>
-
-      <!-- 弹窗内容区 -->
+      <!-- 统一内容区 -->
       <div class="p-5 overflow-y-auto space-y-4 flex-1">
-        <!-- Tab A: AI 多模态解析 -->
-        <div id="panelAi" class="space-y-4">
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="pickGalleryBtn" type="button" class="px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-borderSubtle text-xs sm:text-sm text-zinc-200 cursor-pointer">
-              相册选图（可多选）
-            </button>
-            <button id="takePhotoBtn" type="button" class="px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-borderSubtle text-xs sm:text-sm text-zinc-200 cursor-pointer">
-              直接拍照
-            </button>
-            <button id="clearAiImagesBtn" type="button" class="px-3 py-2 rounded-lg text-xs text-zinc-400 hover:text-zinc-200 cursor-pointer">
-              清空图片
-            </button>
-            <span id="aiImageCount" class="ml-auto text-xs text-zinc-500 font-mono">0 / 4 张</span>
-            <input id="galleryInput" type="file" accept="image/*" multiple class="hidden" />
-            <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
-          </div>
-
-          <!-- 缩略图列表 -->
-          <div id="aiThumbs" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 empty:hidden"></div>
-
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1.5">补充文字 / 订单文案 / 键盘听写口述（可选）</label>
-            <textarea id="aiRawText" rows="2" placeholder="例如：昨天京东买的，面料挺软但版型偏大..."
-              class="w-full px-3 py-2 rounded-xl bg-canvas border border-borderSubtle text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-borderFocus"></textarea>
-          </div>
-
-          <div class="flex items-center justify-between gap-3">
-            <span class="text-[11px] text-zinc-500">图片串行压缩至长边 1280px (JPEG 0.85)，解析后必须由你确认才会入库。</span>
-            <button id="runAiExtractBtn" type="button"
-              class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-medium transition cursor-pointer shrink-0 disabled:opacity-50">
-              开始 AI 解析
-            </button>
-          </div>
-
-          <!-- 解析状态提示 -->
-          <div id="aiStatusBanner" class="hidden p-3 rounded-xl text-xs border"></div>
-
-          <!-- 可编辑草稿确认区（入库前必须确认） -->
-          <div id="draftReviewArea" class="hidden space-y-3 pt-2 border-t border-borderSubtle">
-            <div class="flex items-center justify-between">
-              <h3 class="text-sm font-semibold text-zinc-100">确认解析草稿（黄色边框为缺失或低置信字段）</h3>
-              <span id="draftItemCount" class="text-xs text-zinc-400 font-mono"></span>
-            </div>
-            <div id="draftItemsContainer" class="space-y-3"></div>
-
-            <!-- 原始 JSON 调试展开框 -->
-            <details class="rounded-xl bg-canvas border border-borderSubtle p-3">
-              <summary class="text-xs text-zinc-400 cursor-pointer select-none hover:text-zinc-200">查看模型原始返回 JSON（调试与核对）</summary>
-              <pre id="rawModelJsonBox" class="mt-2 text-[11px] font-mono text-zinc-300 whitespace-pre-wrap break-all max-h-56 overflow-y-auto"></pre>
-            </details>
-
-            <div class="flex justify-end gap-2 pt-1">
-              <button id="discardDraftBtn" type="button" class="px-3.5 py-2 rounded-lg bg-zinc-900 border border-borderSubtle text-xs sm:text-sm text-zinc-300 hover:text-white cursor-pointer">
-                放弃草稿
-              </button>
-              <button id="confirmDraftSaveBtn" type="button" class="px-4 py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs sm:text-sm font-medium cursor-pointer">
-                确认入库
-              </button>
-            </div>
-          </div>
+        <!-- 主输入：语音听写 / 文字口述 -->
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1.5">语音听写 / 文字口述（刚买的或以前买过的都可以直接说）</label>
+          <textarea id="aiRawText" rows="3" placeholder="例如：去年在优衣库买的摇粒绒L码，149元，穿了一冬天很舒服，以后还会回购..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-canvas border border-borderSubtle text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-borderFocus"></textarea>
         </div>
 
-        <!-- Tab B: 手动录入 / 存量回填 -->
-        <div id="panelManual" class="hidden space-y-3.5">
-          <div class="flex items-center gap-3 p-3 rounded-xl bg-canvas border border-borderSubtle">
-            <label class="inline-flex items-center gap-2 text-xs sm:text-sm text-zinc-200 cursor-pointer">
-              <input id="manualIsBackfill" type="checkbox" checked class="rounded border-zinc-600 bg-zinc-900 text-emerald-500 focus:ring-0" />
-              <span>存量回填模式（老物件无需强制建购买记录，直接写入结论并跳过回访）</span>
-            </label>
-          </div>
+        <!-- 可选附带图片 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="pickGalleryBtn" type="button" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-borderSubtle text-xs text-zinc-200 cursor-pointer">
+            相册选图
+          </button>
+          <button id="takePhotoBtn" type="button" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-borderSubtle text-xs text-zinc-200 cursor-pointer">
+            拍照
+          </button>
+          <button id="clearAiImagesBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs text-zinc-400 hover:text-zinc-200 cursor-pointer">
+            清空图片
+          </button>
+          <span id="aiImageCount" class="ml-auto text-xs text-zinc-500 font-mono">0 / 4 张</span>
+          <input id="galleryInput" type="file" accept="image/*" multiple class="hidden" />
+          <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+        </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs text-zinc-400 mb-1">商品名称 *</label>
-              <input id="mName" type="text" placeholder="如：Airism 圆领 T 恤"
-                class="w-full px-3 py-2 rounded-lg bg-canvas border border-borderSubtle text-sm text-zinc-100 focus:outline-none focus:border-borderFocus" />
-            </div>
-            <div>
-              <label class="block text-xs text-zinc-400 mb-1">品牌（可留空）</label>
-              <input id="mBrand" type="text" list="brandDatalist" placeholder="如：优衣库"
-                class="w-full px-3 py-2 rounded-lg bg-canvas border border-borderSubtle text-sm text-zinc-100 focus:outline-none focus:border-borderFocus" />
-              <datalist id="brandDatalist"></datalist>
-            </div>
-            <div>
-              <label class="block text-xs text-zinc-400 mb-1">粗品类</label>
-              <select id="mCategory" class="w-full px-3 py-2 rounded-lg bg-canvas border border-borderSubtle text-sm text-zinc-100 focus:outline-none focus:border-borderFocus">
-                <option value="apparel">服饰 (apparel)</option>
-                <option value="food">食品饮料 (food)</option>
-                <option value="household">日用百货 (household)</option>
-                <option value="personal_care">个护美妆 (personal_care)</option>
-                <option value="shoes_bags">鞋靴箱包 (shoes_bags)</option>
-                <option value="digital">数码电子 (digital)</option>
-                <option value="home">家居器具 (home)</option>
-                <option value="other">其他 (other)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs text-zinc-400 mb-1">细分品类（可选）</label>
-              <input id="mSubcategory" type="text" placeholder="如：T恤 / 酱油 / 摇粒绒"
-                class="w-full px-3 py-2 rounded-lg bg-canvas border border-borderSubtle text-sm text-zinc-100 focus:outline-none focus:border-borderFocus" />
-            </div>
-            <div>
-              <label class="block text-xs text-zinc-400 mb-1">结论（回填可直接定论）</label>
-              <select id="mVerdict" class="w-full px-3 py-2 rounded-lg bg-canvas border border-borderSubtle text-sm text-zinc-100 focus:outline-none focus:border-borderFocus">
-                <option value="">未定论（留待回访）</option>
-                <option value="rebuy">明确回购</option>
-                <option value="meh">平庸可替代</option>
-                <option value="avoid">拉黑避坑</option>
-                <option value="retired">已淘汰</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs text-zinc-400 mb-1">关键参数标签（用逗号分隔，如 面料:纯棉, 版型:偏大）</label>
-              <input id="mAttrs" type="text" placeholder="面料:53%棉, 版型:偏宽大"
-                class="w-full px-3 py-2 rounded-lg bg-canvas border border-borderSubtle text-sm text-zinc-100 focus:outline-none focus:border-borderFocus" />
-            </div>
-          </div>
+        <!-- 缩略图列表 -->
+        <div id="aiThumbs" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 empty:hidden"></div>
 
-          <!-- 可选购买记录区 -->
-          <div class="p-3.5 rounded-xl bg-canvas border border-borderSubtle space-y-3">
-            <div class="text-xs font-medium text-zinc-300">购买记录（存量回填若不记得价格和日期可全部留空）</div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div>
-                <label class="block text-[11px] text-zinc-500 mb-1">实付总价 (¥)</label>
-                <input id="mPrice" type="number" step="0.01" placeholder="可选"
-                  class="w-full px-2.5 py-1.5 rounded-lg bg-card border border-borderSubtle text-sm text-zinc-100 focus:outline-none focus:border-borderFocus" />
-              </div>
-              <div>
-                <label class="block text-[11px] text-zinc-500 mb-1">数量</label>
-                <input id="mQuantity" type="number" min="1" value="1"
-                  class="w-full px-2.5 py-1.5 rounded-lg bg-card border border-borderSubtle text-sm text-zinc-100 focus:outline-none focus:border-borderFocus" />
-              </div>
-              <div>
-                <label class="block text-[11px] text-zinc-500 mb-1">购买日期</label>
-                <input id="mBoughtAt" type="date"
-                  class="w-full px-2.5 py-1.5 rounded-lg bg-card border border-borderSubtle text-sm text-zinc-100 focus:outline-none focus:border-borderFocus" />
-              </div>
-              <div>
-                <label class="block text-[11px] text-zinc-500 mb-1">渠道 / 规格</label>
-                <input id="mChannel" type="text" placeholder="如：京东 / L码"
-                  class="w-full px-2.5 py-1.5 rounded-lg bg-card border border-borderSubtle text-sm text-zinc-100 focus:outline-none focus:border-borderFocus" />
-              </div>
-            </div>
-          </div>
+        <!-- 操作按钮行 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button id="manualQuickDraftBtn" type="button"
+            class="text-xs text-zinc-400 hover:text-zinc-200 underline underline-offset-4 cursor-pointer">
+            跳过识别，直接手填
+          </button>
+          <button id="runAiExtractBtn" type="button"
+            class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-medium transition cursor-pointer shrink-0 disabled:opacity-50">
+            AI 自动识别
+          </button>
+        </div>
 
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1">评价备注（可选）</label>
-            <textarea id="mNote" rows="2" placeholder="写下你的真实体验或避坑理由..."
-              class="w-full px-3 py-2 rounded-xl bg-canvas border border-borderSubtle text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-borderFocus"></textarea>
-          </div>
+        <!-- 解析状态提示 -->
+        <div id="aiStatusBanner" class="hidden p-3 rounded-xl text-xs border"></div>
 
-          <div class="flex justify-end pt-1">
-            <button id="saveManualBtn" type="button"
-              class="px-4 py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs sm:text-sm font-medium cursor-pointer">
-              保存到本地库
+        <!-- 精简后的可编辑草稿确认区 -->
+        <div id="draftReviewArea" class="hidden space-y-3 pt-3 border-t border-borderSubtle">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-zinc-100">核对内容后入库</h3>
+            <span id="draftItemCount" class="text-xs text-zinc-400 font-mono"></span>
+          </div>
+          <div id="draftItemsContainer" class="space-y-3"></div>
+
+          <!-- 原始 JSON 调试展开框 -->
+          <details id="rawJsonDetails" class="rounded-xl bg-canvas border border-borderSubtle p-3">
+            <summary class="text-xs text-zinc-400 cursor-pointer select-none hover:text-zinc-200">查看模型原始返回 JSON</summary>
+            <pre id="rawModelJsonBox" class="mt-2 text-[11px] font-mono text-zinc-300 whitespace-pre-wrap break-all max-h-56 overflow-y-auto"></pre>
+          </details>
+
+          <div class="flex justify-end gap-2 pt-1">
+            <button id="discardDraftBtn" type="button" class="px-3.5 py-2 rounded-lg bg-zinc-900 border border-borderSubtle text-xs sm:text-sm text-zinc-300 hover:text-white cursor-pointer">
+              放弃
+            </button>
+            <button id="confirmDraftSaveBtn" type="button" class="px-4 py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs sm:text-sm font-medium cursor-pointer">
+              确认入库
             </button>
           </div>
         </div>
@@ -390,7 +278,6 @@
             </button>
           </div>
 
-          <!-- 复购快捷表单 -->
           <div id="addPurchaseForm" class="hidden p-3.5 rounded-xl bg-canvas border border-borderSubtle space-y-2.5">
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <input id="rpPrice" type="number" step="0.01" placeholder="实付总价 ¥" class="px-2.5 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-100" />
@@ -414,7 +301,6 @@
             <span class="text-[11px] text-zinc-500">最新非空结论将自动更新商品状态</span>
           </div>
 
-          <!-- 追加评价表单 -->
           <div class="p-3.5 rounded-xl bg-canvas border border-borderSubtle space-y-2.5">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <select id="evKind" class="px-3 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-200">
@@ -458,7 +344,6 @@
       </div>
 
       <div class="p-5 overflow-y-auto space-y-5 flex-1 text-sm">
-        <!-- 存储与备份状态 -->
         <div class="p-4 rounded-xl bg-canvas border border-borderSubtle space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold text-zinc-200">本地存储状态</span>
@@ -468,7 +353,6 @@
           <p id="lastBackupText" class="text-xs text-amber-400">尚未进行过备份</p>
         </div>
 
-        <!-- 两步备份与恢复 -->
         <div class="p-4 rounded-xl bg-canvas border border-borderSubtle space-y-3">
           <div class="text-xs font-semibold text-zinc-200">全量备份与合并恢复（JSON 备份包）</div>
           <label class="inline-flex items-center gap-2 text-xs text-zinc-400 cursor-pointer">
@@ -489,7 +373,6 @@
           </div>
         </div>
 
-        <!-- 解析引擎配置 -->
         <div class="p-4 rounded-xl bg-canvas border border-borderSubtle space-y-3">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold text-zinc-200">多模态 AI 解析引擎</span>
@@ -498,20 +381,20 @@
           <div class="space-y-2">
             <label class="block text-xs text-zinc-400">解析模式</label>
             <select id="cfgEngineMode" class="w-full px-3 py-2 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-100">
-              <option value="builtin_gemini">内置 Gemini 3 Flash 多模态模型（默认，免配置）</option>
-              <option value="custom_openai">自定义 OpenAI 兼容接口（如阿里云百炼 / 豆包 / OpenAI）</option>
+              <option value="builtin_gemini">内置 Gemini 3 Flash 多模态模型（默认）</option>
+              <option value="custom_openai">自定义 OpenAI 兼容接口（如 DeepSeek / 阿里云百炼 / 豆包）</option>
             </select>
           </div>
           <div id="customEndpointFields" class="hidden space-y-2.5 pt-1">
             <div>
               <label class="block text-[11px] text-zinc-400 mb-1">接口地址 (Endpoint URL)</label>
-              <input id="cfgEndpoint" type="url" placeholder="https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"
+              <input id="cfgEndpoint" type="url" placeholder="https://api.deepseek.com/chat/completions"
                 class="w-full px-3 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs font-mono text-zinc-100" />
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
                 <label class="block text-[11px] text-zinc-400 mb-1">模型名称 (Model ID)</label>
-                <input id="cfgModel" type="text" placeholder="qwen-vl-plus"
+                <input id="cfgModel" type="text" placeholder="deepseek-chat"
                   class="w-full px-3 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs font-mono text-zinc-100" />
               </div>
               <div>
@@ -528,7 +411,6 @@
           </div>
         </div>
 
-        <!-- 危险操作区：清空全部数据 -->
         <div class="p-4 rounded-xl bg-red-950/20 border border-red-900/40 flex flex-wrap items-center justify-between gap-3">
           <div>
             <div class="text-xs font-semibold text-red-400">危险操作：清空全部数据</div>
@@ -542,7 +424,7 @@
     </div>
   </div>
 
-  <!-- ==================== 自定义确认弹窗（绝不使用 alert/confirm） ==================== -->
+  <!-- ==================== 自定义确认弹窗 ==================== -->
   <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-card border border-borderSubtle rounded-2xl p-5 shadow-2xl space-y-4">
       <div>
@@ -585,22 +467,28 @@
       first_impression: '初印象',
       checkin_30: '30 天回访',
       checkin_90: '90 天回访',
-      note: '随时补充',
-      backfill: '存量回填',
+      note: '评价记录',
+      backfill: '历史记录',
       skip: '跳过回访',
     };
 
-    const EXTRACT_SYSTEM_PROMPT = `你是「消费记录结构化助手」。任务：从用户提供的购物素材（小票、吊牌、包装、订单截图、文字）中提取商品信息，并严格按 product_draft.v1 输出。
+    const EXTRACT_SYSTEM_PROMPT = `你是「消费记录结构化助手」。任务：从用户提供的语音听写、文字口述、小票或订单截图中提取商品信息与用户评价，严格按 product_draft.v1 输出。
 
 输出要求：
 1. 只输出一个合法 JSON 对象，不要任何解释文字，不要 Markdown 代码块。
-2. 严禁编造或猜测看不清的字段！素材里没有或模糊看不清的字段一律填 null。
-3. 品牌、价格、日期禁止推断：素材里没有就填 null。
-4. 价格：数字，单位元，不带货币符号。严格区分折后实付总价 (total_price) 与原价，忽略运费、包装费、优惠券、积分、税费。
-5. 一张小票或订单含多件商品时，每件输出一个 item。
+2. 严禁编造或猜测未提及的字段！素材里没有或看不清的价格、日期、渠道、品牌一律填 null。
+3. 日期：仅在素材明确给出时间（如“昨天”“上个月”“2025年10月”）时结合 context.today 换算为 YYYY-MM-DD；如果用户只是回忆一件老物件而未提具体日期，填 null。
+4. 价格：数字，单位元，不带货币符号。区分折后实付总价 (total_price) 与原价，忽略运费、优惠券、积分。未提及填 null。
+5. 一段话或一张小票含多件商品时，每件输出一个 item。
 6. 品牌：先在 known_brands 里按名称和别名匹配；没命中则 matched_brand_id 为 null，name 写素材原文；没有品牌填 null。
-7. attrs：只提取对未来购买决策有用的参数（如净含量、面料成分、尺码、版型、口味、规格），key 用简短中文。
-8. first_impression：只摘录用户在文字/口述里亲口说的主观感受，没有就填 null，不要替用户评价。
+7. attrs：只提取对未来复购有用的参数（如净含量、面料成分、尺码、版型、口味、规格），key 用简短中文。
+8. 评价提取（重要）：
+   - review_note：忠实摘录或整理用户在文字/口述中表达的使用感受、优缺点、避坑原因或复购理由；用户没说评价则填 null，严禁替用户编造感受。
+   - verdict：仅当用户明确表达了态度时映射为以下枚举，否则填 null：
+     * "rebuy"：明确满意、会回购、推荐、很值、无限回购
+     * "avoid"：踩雷、难用、太差、拉黑、避坑、不会再买
+     * "meh"：一般、平庸、凑合、可替代、没啥亮点
+     * "retired"：已扔掉、已淘汰、不再需要
 9. 隐私：严禁在输出中出现手机号、收货地址、姓名、银行卡或支付尾号。
 
 必须严格符合 JSON 结构：
@@ -619,7 +507,8 @@
       "bought_at": string|null,
       "channel": string|null,
       "attrs": [{ "key": string, "value": string }],
-      "first_impression": string|null,
+      "verdict": "rebuy"|"meh"|"avoid"|"retired"|null,
+      "review_note": string|null,
       "warnings": string[]
     }
   ]
@@ -636,7 +525,7 @@
       filterBrandId: 'all',
       searchQuery: '',
       activeDetailProductId: null,
-      aiImages: [], // { id, hash, role, dataUrl, width, height, size }
+      aiImages: [],
       pendingDraftItems: [],
       preparedBackupFile: null,
       engineConfig: loadEngineConfig(),
@@ -645,7 +534,7 @@
     const $ = (id) => document.getElementById(id);
 
     // =========================================================================
-    // 2. 工具函数（UUID、日期、Toast、自定义确认框）
+    // 2. 工具函数
     // =========================================================================
     function uuid() {
       if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
@@ -700,7 +589,7 @@
     }
 
     // =========================================================================
-    // 3. IndexedDB Repository 抽象层（零假数据初始化）
+    // 3. IndexedDB Repository 抽象层
     // =========================================================================
     function openDB() {
       return new Promise((resolve, reject) => {
@@ -736,7 +625,6 @@
         });
       },
       async putBatch(entries) {
-        // entries: [{ store, record }]
         const storeNames = [...new Set(entries.map((e) => e.store))];
         return new Promise((resolve, reject) => {
           const tx = appState.db.transaction(storeNames, 'readwrite');
@@ -767,7 +655,7 @@
     }
 
     // =========================================================================
-    // 4. 业务规则计算（verdict 重算、待回访动态计算、软删除）
+    // 4. 业务规则计算
     // =========================================================================
     function computeProductVerdict(productId) {
       const events = appState.review_events
@@ -791,7 +679,6 @@
       }
     }
 
-    // 动态计算某商品是否处于“待回访”及最高未完成阶段（30天 / 90天）
     function getProductDueStage(product) {
       if (product.deleted_at || product.verdict) return null;
       const purchases = appState.purchases.filter(
@@ -874,7 +761,7 @@
     }
 
     // =========================================================================
-    // 5. 引擎配置与多模态 AI 解析（内置 Gemini 3 Flash + 可选自定义接口）
+    // 5. 引擎配置与多模态 AI 解析
     // =========================================================================
     function loadEngineConfig() {
       try {
@@ -950,7 +837,6 @@
         return json?.choices?.[0]?.message?.content || '';
       }
 
-      // 默认：内置 Gemini 3 Flash 多模态模型
       const apiKey = '';
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
       const parts = [{ text: userHeader }];
@@ -983,7 +869,6 @@
       return result?.candidates?.[0]?.content?.parts?.[0]?.text || '';
     }
 
-    // 串行 Canvas 图片压缩（长边 1280px，JPEG 0.85，释放内存适配 iOS）
     function compressImageFile(file) {
       return new Promise((resolve, reject) => {
         const url = URL.createObjectURL(file);
@@ -1041,7 +926,6 @@
       const activeProducts = appState.products.filter((p) => !p.deleted_at);
       const brandMap = new Map(activeBrands.map((b) => [b.id, b]));
 
-      // 计算待回访数量
       let dueTotal = 0;
       const dueMap = new Map();
       activeProducts.forEach((p) => {
@@ -1060,7 +944,6 @@
         dueBadge.classList.add('hidden');
       }
 
-      // 更新品牌下拉框和 datalist
       const usedBrandIds = new Set(activeProducts.map((p) => p.brand_id).filter(Boolean));
       const visibleBrands = activeBrands.filter((b) => usedBrandIds.has(b.id));
       const sel = $('brandSelect');
@@ -1083,7 +966,6 @@
 
       $('brandDatalist').innerHTML = activeBrands.map((b) => `<option value="${escapeHtml(b.name)}"></option>`).join('');
 
-      // 过滤商品
       const q = appState.searchQuery.trim().toLowerCase();
       const filtered = activeProducts.filter((p) => {
         if (appState.filterVerdict === 'due' && !dueMap.has(p.id)) return false;
@@ -1105,7 +987,6 @@
         return true;
       }).sort((a, b) => (b.updated_at > a.updated_at ? 1 : -1));
 
-      // 品牌聚合统计头
       const summaryBar = $('brandSummaryBar');
       if (appState.filterBrandId !== 'all' && appState.filterBrandId !== '__none__') {
         const b = brandMap.get(appState.filterBrandId);
@@ -1123,7 +1004,6 @@
         summaryBar.classList.add('hidden');
       }
 
-      // 渲染卡片网格或空状态
       const grid = $('productGrid');
       const empty = $('emptyState');
       grid.innerHTML = '';
@@ -1132,7 +1012,7 @@
         empty.classList.remove('hidden');
         $('emptyStateTitle').textContent = activeProducts.length
           ? '没有符合当前筛选条件的商品'
-          : '暂无商品记录，点击右上角录入或存量回填';
+          : '暂无商品记录，点击右上角「记一笔」';
         return;
       }
       empty.classList.add('hidden');
@@ -1172,7 +1052,7 @@
           </div>
           <div class="mt-4 pt-3 border-t border-borderSubtle flex items-center justify-between text-xs text-zinc-400">
             <span>已买 ${purchases.length} 次</span>
-            <span>${latestPaid ? `最近实付 ¥${latestPaid.price}` : '最近实付 暂无标价'}</span>
+            <span>${latestPaid ? `最近实付 ¥${latestPaid.price}` : '暂无标价'}</span>
           </div>
         `;
 
@@ -1219,7 +1099,6 @@
         ? p.attrs.map((a) => `<span class="px-2.5 py-1 rounded-full bg-canvas border border-borderSubtle text-xs text-zinc-300">${escapeHtml(a.key)}: ${escapeHtml(a.value)}</span>`).join('')
         : '<span class="text-xs text-zinc-500">暂无参数标签</span>';
 
-      // 购买记录列表
       const purchases = appState.purchases
         .filter((pu) => !pu.deleted_at && pu.product_id === p.id)
         .sort((a, b) => ((b.bought_at || b.created_at) > (a.bought_at || a.created_at) ? 1 : -1));
@@ -1236,7 +1115,7 @@
               <button type="button" data-del-pu="${pu.id}" class="del-pu-btn px-2 py-1 rounded-md text-zinc-500 hover:text-red-400 hover:bg-red-950/40 cursor-pointer">删除</button>
             </div>
           `).join('')
-        : '<div class="text-xs text-zinc-500 py-2">暂无购买记录（存量回填商品无需强建购买记录）</div>';
+        : '<div class="text-xs text-zinc-500 py-2">暂无购买记录</div>';
 
       $('detailPurchasesList').querySelectorAll('.del-pu-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -1246,7 +1125,6 @@
         });
       });
 
-      // 评价时间轴
       const events = appState.review_events
         .filter((ev) => !ev.deleted_at && ev.product_id === p.id)
         .sort((a, b) => (b.at > a.at ? 1 : -1));
@@ -1271,7 +1149,7 @@
     }
 
     // =========================================================================
-    // 8. 捕获抽屉交互（AI 解析草稿确认 + 手动回填）
+    // 8. 统一录入抽屉与精简草稿确认
     // =========================================================================
     function renderAiThumbs() {
       $('aiImageCount').textContent = `${appState.aiImages.length} / 4 张`;
@@ -1309,33 +1187,69 @@
     function renderDraftReview(items, rawJsonText) {
       appState.pendingDraftItems = items;
       $('draftItemCount').textContent = `共 ${items.length} 件商品`;
-      $('rawModelJsonBox').textContent = rawJsonText;
+      if (rawJsonText) {
+        $('rawModelJsonBox').textContent = rawJsonText;
+        $('rawJsonDetails').classList.remove('hidden');
+      } else {
+        $('rawJsonDetails').classList.add('hidden');
+      }
+
       const box = $('draftItemsContainer');
       box.innerHTML = items.map((it, idx) => {
         const missingName = !it.product_name;
-        const missingBrand = !it.brand?.name;
-        const missingPrice = it.total_price === null || it.total_price === undefined;
         const attrsStr = (it.attrs || []).map((a) => `${a.key}:${a.value}`).join(', ');
+        const reviewNote = it.review_note || it.first_impression || '';
+        const verdictVal = it.verdict || '';
+
+        const detailPreviewParts = [];
+        if (it.total_price !== null && it.total_price !== undefined) detailPreviewParts.push(`¥${it.total_price}`);
+        if (it.bought_at) detailPreviewParts.push(it.bought_at);
+        if (it.channel) detailPreviewParts.push(it.channel);
+        const detailSummary = detailPreviewParts.length
+          ? `更多细节（${detailPreviewParts.join(' · ')}）`
+          : '更多细节（价格 / 日期 / 渠道 / 标签，可选）';
+
         return `
           <div class="draft-card p-3.5 rounded-xl bg-canvas border border-borderSubtle space-y-2.5" data-idx="${idx}">
             <div class="flex items-center justify-between">
               <span class="text-xs font-medium text-zinc-300">商品 #${idx + 1}</span>
-              <button type="button" data-rm-draft="${idx}" class="text-xs text-red-400 hover:text-red-300 cursor-pointer">移除此行</button>
+              <button type="button" data-rm-draft="${idx}" class="text-xs text-red-400 hover:text-red-300 cursor-pointer">移除</button>
             </div>
+
+            <!-- 核心高频字段（默认展示） -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <input data-f="product_name" type="text" value="${escapeHtml(it.product_name || '')}" placeholder="商品名称（必填）"
-                class="px-2.5 py-1.5 rounded-lg bg-card border ${missingName ? 'border-amber-500/70' : 'border-borderSubtle'} text-xs text-zinc-100" />
-              <input data-f="brand_name" type="text" value="${escapeHtml(it.brand?.name || '')}" placeholder="品牌（可留空）"
-                class="px-2.5 py-1.5 rounded-lg bg-card border ${missingBrand ? 'border-amber-500/70' : 'border-borderSubtle'} text-xs text-zinc-100" />
-              <input data-f="total_price" type="number" step="0.01" value="${it.total_price ?? ''}" placeholder="实付总价 ¥"
-                class="px-2.5 py-1.5 rounded-lg bg-card border ${missingPrice ? 'border-amber-500/70' : 'border-borderSubtle'} text-xs text-zinc-100" />
-              <input data-f="bought_at" type="date" value="${escapeHtml(it.bought_at || todayYYYYMMDD())}"
-                class="px-2.5 py-1.5 rounded-lg bg-card border ${!it.bought_at ? 'border-amber-500/70' : 'border-borderSubtle'} text-xs text-zinc-100" />
-              <input data-f="channel" type="text" value="${escapeHtml(it.channel || '')}" placeholder="购买渠道（如京东/淘宝）"
-                class="px-2.5 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-100" />
-              <input data-f="attrs" type="text" value="${escapeHtml(attrsStr)}" placeholder="参数标签，如 面料:摇粒绒, 尺码:L"
-                class="px-2.5 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-100" />
+                class="px-2.5 py-2 rounded-lg bg-card border ${missingName ? 'border-amber-500/70' : 'border-borderSubtle'} text-xs text-zinc-100 focus:outline-none focus:border-borderFocus" />
+              <input data-f="brand_name" type="text" list="brandDatalist" value="${escapeHtml(it.brand?.name || '')}" placeholder="品牌（可选）"
+                class="px-2.5 py-2 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-100 focus:outline-none focus:border-borderFocus" />
             </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <select data-f="verdict" class="px-2.5 py-2 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-100 focus:outline-none focus:border-borderFocus">
+                <option value="" ${verdictVal === '' ? 'selected' : ''}>结论：未定论</option>
+                <option value="rebuy" ${verdictVal === 'rebuy' ? 'selected' : ''}>明确回购</option>
+                <option value="meh" ${verdictVal === 'meh' ? 'selected' : ''}>平庸可替代</option>
+                <option value="avoid" ${verdictVal === 'avoid' ? 'selected' : ''}>拉黑避坑</option>
+                <option value="retired" ${verdictVal === 'retired' ? 'selected' : ''}>已淘汰</option>
+              </select>
+              <input data-f="review_note" type="text" value="${escapeHtml(reviewNote)}" placeholder="评价 / 体验备注（可选）"
+                class="sm:col-span-2 px-2.5 py-2 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-100 focus:outline-none focus:border-borderFocus" />
+            </div>
+
+            <!-- 低频字段折叠区 -->
+            <details class="rounded-lg bg-card/60 border border-borderSubtle/80 px-3 py-2">
+              <summary class="text-xs text-zinc-400 cursor-pointer select-none hover:text-zinc-200">${escapeHtml(detailSummary)}</summary>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2.5 pt-2 border-t border-borderSubtle/60">
+                <input data-f="total_price" type="number" step="0.01" value="${it.total_price ?? ''}" placeholder="实付总价 ¥（可选）"
+                  class="px-2.5 py-1.5 rounded-lg bg-canvas border border-borderSubtle text-xs text-zinc-100" />
+                <input data-f="bought_at" type="date" value="${escapeHtml(it.bought_at || '')}"
+                  class="px-2.5 py-1.5 rounded-lg bg-canvas border border-borderSubtle text-xs text-zinc-100" />
+                <input data-f="channel" type="text" value="${escapeHtml(it.channel || '')}" placeholder="购买渠道（如京东/山姆）"
+                  class="px-2.5 py-1.5 rounded-lg bg-canvas border border-borderSubtle text-xs text-zinc-100" />
+                <input data-f="attrs" type="text" value="${escapeHtml(attrsStr)}" placeholder="参数标签，如 面料:纯棉, 尺码:L"
+                  class="px-2.5 py-1.5 rounded-lg bg-canvas border border-borderSubtle text-xs text-zinc-100" />
+              </div>
+            </details>
           </div>
         `;
       }).join('');
@@ -1343,7 +1257,11 @@
       box.querySelectorAll('[data-rm-draft]').forEach((btn) => {
         btn.addEventListener('click', () => {
           appState.pendingDraftItems.splice(Number(btn.dataset.rmDraft), 1);
-          renderDraftReview(appState.pendingDraftItems, rawJsonText);
+          if (!appState.pendingDraftItems.length) {
+            $('draftReviewArea').classList.add('hidden');
+          } else {
+            renderDraftReview(appState.pendingDraftItems, rawJsonText);
+          }
         });
       });
       $('draftReviewArea').classList.remove('hidden');
@@ -1361,7 +1279,7 @@
     }
 
     // =========================================================================
-    // 9. 备份导出（两步）与合并恢复
+    // 9. 备份导出与合并恢复
     // =========================================================================
     function updateBackupMetaUI() {
       const last = localStorage.getItem(LAST_BACKUP_KEY);
@@ -1390,7 +1308,6 @@
     // 10. 事件绑定与启动
     // =========================================================================
     function bindEvents() {
-      // 顶部按钮
       const openCapture = () => {
         $('captureModal').classList.remove('hidden');
         $('draftReviewArea').classList.add('hidden');
@@ -1413,7 +1330,6 @@
       $('closeSettingsBtn').onclick = () => $('settingsModal').classList.add('hidden');
       $('closeDetailBtn').onclick = () => $('detailModal').classList.add('hidden');
 
-      // 清空全部数据（顶部 + 设置页共用）
       const handleClearAll = async () => {
         const ok = await showConfirm(
           '清空全部本地数据',
@@ -1430,7 +1346,6 @@
       $('headerClearAllBtn').onclick = handleClearAll;
       $('settingsClearAllBtn').onclick = handleClearAll;
 
-      // 搜索与筛选
       $('searchInput').addEventListener('input', (e) => {
         appState.searchQuery = e.target.value;
         renderApp();
@@ -1452,21 +1367,7 @@
         });
       });
 
-      // 录入抽屉 Tab 切换
-      $('tabAiBtn').onclick = () => {
-        $('panelAi').classList.remove('hidden');
-        $('panelManual').classList.add('hidden');
-        $('tabAiBtn').className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-zinc-100 text-zinc-950 cursor-pointer transition';
-        $('tabManualBtn').className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-borderSubtle cursor-pointer transition';
-      };
-      $('tabManualBtn').onclick = () => {
-        $('panelManual').classList.remove('hidden');
-        $('panelAi').classList.add('hidden');
-        $('tabManualBtn').className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-zinc-100 text-zinc-950 cursor-pointer transition';
-        $('tabAiBtn').className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-borderSubtle cursor-pointer transition';
-      };
-
-      // AI 选图与解析
+      // 选图与清空
       $('pickGalleryBtn').onclick = () => $('galleryInput').click();
       $('takePhotoBtn').onclick = () => $('cameraInput').click();
       $('galleryInput').onchange = (e) => handleAiFiles(e.target.files);
@@ -1476,18 +1377,35 @@
         renderAiThumbs();
       };
 
+      // 跳过 AI 直接生成空白确认卡
+      $('manualQuickDraftBtn').onclick = () => {
+        const rawText = $('aiRawText').value.trim();
+        $('aiStatusBanner').classList.add('hidden');
+        renderDraftReview([{
+          product_name: '',
+          brand: { name: '' },
+          verdict: null,
+          review_note: rawText,
+          total_price: null,
+          bought_at: null,
+          channel: '',
+          attrs: [],
+        }], '');
+      };
+
+      // AI 解析
       $('runAiExtractBtn').onclick = async () => {
         const rawText = $('aiRawText').value.trim();
         if (!appState.aiImages.length && !rawText) {
-          showToast('请至少上传一张图片或输入一段文字');
+          showToast('请至少输入一段文字或上传一张图片');
           return;
         }
         const btn = $('runAiExtractBtn');
         const banner = $('aiStatusBanner');
         btn.disabled = true;
-        btn.textContent = '解析中...';
+        btn.textContent = '识别中...';
         banner.className = 'p-3 rounded-xl text-xs border bg-zinc-900 border-borderSubtle text-zinc-300';
-        banner.textContent = '正在调用多模态模型解析素材，请稍候...';
+        banner.textContent = '正在识别商品信息与评价，请稍候...';
 
         try {
           const rawResp = await callMultimodalExtract(appState.aiImages, rawText);
@@ -1496,19 +1414,19 @@
           const items = Array.isArray(parsed.items) ? parsed.items : [];
           if (!items.length) {
             banner.className = 'p-3 rounded-xl text-xs border bg-amber-950/40 border-amber-800/50 text-amber-300';
-            banner.textContent = '模型未能从素材中识别出商品，你可以查看原始 JSON 或切换为手动录入。';
+            banner.textContent = '未能识别出商品，你可以点「跳过识别，直接手填」。';
             renderDraftReview([], JSON.stringify(parsed, null, 2));
           } else {
             banner.className = 'p-3 rounded-xl text-xs border bg-emerald-950/40 border-emerald-800/50 text-emerald-300';
-            banner.textContent = `解析完成，共识别出 ${items.length} 件商品。请核对并修改下方字段后点击「确认入库」。`;
+            banner.textContent = `识别完成，共 ${items.length} 件商品。核对无误后直接点「确认入库」。`;
             renderDraftReview(items, JSON.stringify(parsed, null, 2));
           }
         } catch (err) {
           banner.className = 'p-3 rounded-xl text-xs border bg-red-950/40 border-red-800/50 text-red-300';
-          banner.textContent = `解析失败：${err.message}（你可以直接切换到「手动录入」保存，不会丢失素材）`;
+          banner.textContent = `识别失败：${err.message}（可点左侧「跳过识别，直接手填」）`;
         } finally {
           btn.disabled = false;
-          btn.textContent = '开始 AI 解析';
+          btn.textContent = 'AI 自动识别';
         }
       };
 
@@ -1533,6 +1451,8 @@
             return;
           }
           const brandName = card.querySelector('[data-f="brand_name"]').value.trim();
+          const verdict = card.querySelector('[data-f="verdict"]').value || null;
+          const reviewNote = card.querySelector('[data-f="review_note"]').value.trim();
           const priceStr = card.querySelector('[data-f="total_price"]').value.trim();
           const boughtAt = card.querySelector('[data-f="bought_at"]').value || null;
           const channel = card.querySelector('[data-f="channel"]').value.trim();
@@ -1540,7 +1460,6 @@
 
           const brandId = await findOrCreateBrand(brandName);
           const productId = uuid();
-          const purchaseId = uuid();
 
           batch.push({
             store: 'products',
@@ -1551,7 +1470,7 @@
               category: orig.category || 'other',
               subcategory: orig.subcategory || null,
               attrs,
-              verdict: null,
+              verdict,
               cover_image_id: null,
               created_at: ts,
               updated_at: ts,
@@ -1559,33 +1478,37 @@
             },
           });
 
-          batch.push({
-            store: 'purchases',
-            record: {
-              id: purchaseId,
-              product_id: productId,
-              quantity: orig.quantity || 1,
-              price: priceStr !== '' ? Number(priceStr) : null,
-              bought_at: boughtAt,
-              channel,
-              variant: orig.variant || '',
-              image_ids: [],
-              created_at: ts,
-              updated_at: ts,
-              deleted_at: null,
-            },
-          });
+          let purchaseId = null;
+          if (priceStr !== '' || boughtAt || channel) {
+            purchaseId = uuid();
+            batch.push({
+              store: 'purchases',
+              record: {
+                id: purchaseId,
+                product_id: productId,
+                quantity: orig.quantity || 1,
+                price: priceStr !== '' ? Number(priceStr) : null,
+                bought_at: boughtAt,
+                channel,
+                variant: orig.variant || '',
+                image_ids: [],
+                created_at: ts,
+                updated_at: ts,
+                deleted_at: null,
+              },
+            });
+          }
 
-          if (orig.first_impression) {
+          if (verdict || reviewNote) {
             batch.push({
               store: 'review_events',
               record: {
                 id: uuid(),
                 product_id: productId,
                 purchase_id: purchaseId,
-                kind: 'first_impression',
-                verdict: null,
-                note: orig.first_impression,
+                kind: 'note',
+                verdict,
+                note: reviewNote,
                 at: ts,
                 created_at: ts,
                 updated_at: ts,
@@ -1603,98 +1526,7 @@
         $('captureModal').classList.add('hidden');
         await loadAllData();
         renderApp();
-        showToast(`已成功入库 ${cards.length} 件商品`);
-      };
-
-      // 手动录入 / 存量回填保存
-      $('saveManualBtn').onclick = async () => {
-        const name = $('mName').value.trim();
-        if (!name) {
-          showToast('请填写商品名称');
-          return;
-        }
-        const isBackfill = $('manualIsBackfill').checked;
-        const brandName = $('mBrand').value.trim();
-        const category = $('mCategory').value;
-        const subcategory = $('mSubcategory').value.trim() || null;
-        const verdict = $('mVerdict').value || null;
-        const attrs = parseAttrsString($('mAttrs').value);
-        const priceStr = $('mPrice').value.trim();
-        const quantity = Math.max(1, Number($('mQuantity').value) || 1);
-        const boughtAt = $('mBoughtAt').value || null;
-        const channel = $('mChannel').value.trim();
-        const note = $('mNote').value.trim();
-
-        const ts = nowISO();
-        const brandId = await findOrCreateBrand(brandName);
-        const productId = uuid();
-        const batch = [];
-
-        batch.push({
-          store: 'products',
-          record: {
-            id: productId,
-            brand_id: brandId,
-            name,
-            category,
-            subcategory,
-            attrs,
-            verdict,
-            cover_image_id: null,
-            created_at: ts,
-            updated_at: ts,
-            deleted_at: null,
-          },
-        });
-
-        let purchaseId = null;
-        // 存量回填若未填价格/日期/渠道，则不强建空壳 purchase
-        if (!isBackfill || priceStr !== '' || boughtAt || channel) {
-          purchaseId = uuid();
-          batch.push({
-            store: 'purchases',
-            record: {
-              id: purchaseId,
-              product_id: productId,
-              quantity,
-              price: priceStr !== '' ? Number(priceStr) : null,
-              bought_at: boughtAt || (isBackfill ? null : todayYYYYMMDD()),
-              channel,
-              variant: '',
-              image_ids: [],
-              created_at: ts,
-              updated_at: ts,
-              deleted_at: null,
-            },
-          });
-        }
-
-        if (isBackfill || verdict || note) {
-          batch.push({
-            store: 'review_events',
-            record: {
-              id: uuid(),
-              product_id: productId,
-              purchase_id: isBackfill ? null : purchaseId,
-              kind: isBackfill ? 'backfill' : 'first_impression',
-              verdict,
-              note,
-              at: ts,
-              created_at: ts,
-              updated_at: ts,
-              deleted_at: null,
-            },
-          });
-        }
-
-        await Repo.putBatch(batch);
-        ['mName', 'mBrand', 'mSubcategory', 'mAttrs', 'mPrice', 'mBoughtAt', 'mChannel', 'mNote'].forEach((id) => ($(id).value = ''));
-        $('mQuantity').value = '1';
-        $('mVerdict').value = '';
-        $('captureModal').classList.add('hidden');
-        await loadAllData();
-        renderApp();
-        showToast('已保存到本地消费决策库');
+        showToast(`已入库 ${cards.length} 件商品`);
       };
 
       // 详情页：删除商品、记复购、追加评价事件
@@ -1752,7 +1584,6 @@
           return;
         }
         const ts = nowISO();
-        // 关联最近一笔购买（方便 checkin_30 / checkin_90 / skip 生效）
         const latestPu = appState.purchases
           .filter((pu) => !pu.deleted_at && pu.product_id === pid)
           .sort((a, b) => ((b.bought_at || b.created_at) > (a.bought_at || a.created_at) ? 1 : -1))[0];
@@ -1862,7 +1693,6 @@
           }
           if (batch.length) await Repo.putBatch(batch);
           await loadAllData();
-          // 合并后全量重算所有商品 verdict 缓存
           for (const p of appState.products) {
             await syncProductVerdict(p.id);
           }
