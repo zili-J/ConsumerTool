@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>消费决策库 · 本地优先</title>
   <script>
     (function () {
@@ -58,20 +58,22 @@
       color-scheme: dark;
     }
     html {
-      font-size: 18px !important;
+      font-size: clamp(16px, 4.3vw, 18px);
       -webkit-text-size-adjust: 100%;
+      touch-action: manipulation;
     }
     input, select, textarea, button {
       font-size: 16px;
     }
-    @media (max-width: 640px) {
-      html {
-        font-size: 19px !important;
-      }
-    }
     body {
       background-color: rgb(var(--bg-canvas-rgb));
       -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
+    }
+    @media (max-width: 639px) {
+      .main-safe-bottom {
+        padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+      }
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
@@ -105,7 +107,7 @@
 
       <div class="flex items-center gap-2 flex-wrap">
         <button id="openCaptureBtn" type="button"
-          class="px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-xs sm:text-sm font-medium transition cursor-pointer inline-flex items-center gap-1.5">
+          class="hidden sm:inline-flex px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-xs sm:text-sm font-medium transition cursor-pointer items-center gap-1.5">
           <span>+ 记一笔</span>
         </button>
         <button id="themeToggleBtn" type="button" title="切换外观主题（自动跟随系统 / 浅色 / 深色）"
@@ -126,7 +128,7 @@
   </header>
 
   <!-- ==================== 主内容区 ==================== -->
-  <main class="max-w-[1360px] mx-auto px-4 sm:px-6 py-5 sm:py-6">
+  <main class="main-safe-bottom max-w-[1360px] mx-auto px-4 sm:px-6 py-5 sm:py-6">
     <!-- 筛选栏 -->
     <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-6">
       <div class="relative w-full lg:w-72 shrink-0">
@@ -183,7 +185,7 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
         </svg>
       </div>
-      <p id="emptyStateTitle" class="text-sm sm:text-base font-medium text-zinc-800 dark:text-zinc-200">暂无商品记录，点击右上角「记一笔」</p>
+      <p id="emptyStateTitle" class="text-sm sm:text-base font-medium text-zinc-800 dark:text-zinc-200">暂无商品记录，点击「记一笔」</p>
       <p class="text-xs text-zinc-500 mt-1.5">直接语音口述或传小票截图，AI 自动整理成档案并仅存于本地浏览器。</p>
       <button id="emptyCaptureBtn" type="button"
         class="mt-5 px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-xs sm:text-sm font-medium transition cursor-pointer">
@@ -191,6 +193,16 @@
       </button>
     </section>
   </main>
+
+  <!-- 移动端右下角悬浮录入按钮（z-30，弹窗 z-40/z-50 打开时自动覆盖） -->
+  <button id="fabCaptureBtn" type="button"
+    style="bottom: calc(1.25rem + env(safe-area-inset-bottom));"
+    class="sm:hidden fixed right-4 z-30 px-4 py-3 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-sm font-medium shadow-lg active:scale-95 transition cursor-pointer inline-flex items-center gap-1.5">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4"/>
+    </svg>
+    <span>记一笔</span>
+  </button>
 
   <!-- 全局品牌自动补全列表 -->
   <datalist id="brandDatalist"></datalist>
@@ -529,7 +541,7 @@
   </div>
 
   <!-- ==================== 轻提示 Toast ==================== -->
-  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs sm:text-sm text-zinc-100 shadow-xl"></div>
+  <div id="toast" style="bottom: calc(1.25rem + env(safe-area-inset-bottom));" class="hidden fixed left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs sm:text-sm text-zinc-100 shadow-xl whitespace-nowrap max-w-[90vw] truncate"></div>
 
   <script>
     // =========================================================================
@@ -1159,7 +1171,7 @@
         empty.classList.remove('hidden');
         $('emptyStateTitle').textContent = activeProducts.length
           ? '没有符合当前筛选条件的商品'
-          : '暂无商品记录，点击右上角「记一笔」';
+          : '暂无商品记录，点击「记一笔」';
         return;
       }
       empty.classList.add('hidden');
@@ -1548,6 +1560,7 @@
         $('aiStatusBanner').classList.add('hidden');
       };
       $('openCaptureBtn').onclick = openCapture;
+      $('fabCaptureBtn').onclick = openCapture;
       $('emptyCaptureBtn').onclick = openCapture;
       $('closeCaptureBtn').onclick = () => $('captureModal').classList.add('hidden');
 
