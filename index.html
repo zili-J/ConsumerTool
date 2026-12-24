@@ -366,6 +366,18 @@
         <!-- 商品参数标签 -->
         <div id="detailAttrs" class="flex flex-wrap gap-2"></div>
 
+        <!-- 商品图片预览与补传区（无图时仅保留轻量补传入口，不占视觉空间） -->
+        <div id="detailImagesSection" class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 id="detailImagesTitle" class="hidden text-sm font-semibold text-zinc-800 dark:text-zinc-200">商品图片</h3>
+            <button id="detailAddImageBtn" type="button" class="text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200 cursor-pointer">
+              + 添加图片
+            </button>
+            <input id="detailImageInput" type="file" accept="image/*" multiple class="hidden" />
+          </div>
+          <div id="detailImagesGrid" class="hidden grid grid-cols-4 gap-2"></div>
+        </div>
+
         <!-- 购买记录区 -->
         <div class="space-y-2.5">
           <div class="flex items-center justify-between">
@@ -455,7 +467,7 @@
           <div class="text-xs font-semibold text-zinc-800 dark:text-zinc-200">全量备份与合并恢复（JSON 备份包）</div>
           <label class="inline-flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 cursor-pointer">
             <input id="includePrivateImages" type="checkbox" class="rounded border-zinc-400 dark:border-zinc-600 bg-card dark:bg-zinc-900" />
-            <span>导出时包含私有凭证图（默认不导出，API Key 永不导出）</span>
+            <span>导出时包含私有标记图（普通商品图默认随备份导出，API Key 永不导出）</span>
           </label>
           <div class="flex flex-wrap gap-2">
             <button id="prepareBackupBtn" type="button" class="px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-xs font-medium cursor-pointer">
@@ -522,8 +534,33 @@
     </div>
   </div>
 
+  <!-- ==================== 图片全屏预览 Lightbox ==================== -->
+  <div id="imageLightboxModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-4xl flex items-center justify-between text-zinc-200 pb-3">
+      <span id="lightboxCounter" class="text-xs font-mono text-zinc-400"></span>
+      <div class="flex items-center gap-2">
+        <button id="lightboxDeleteBtn" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/80 border border-red-800/60 text-red-300 text-xs font-medium cursor-pointer">
+          删除图片
+        </button>
+        <button id="closeLightboxBtn" type="button" class="p-1.5 rounded-lg text-zinc-300 hover:text-white hover:bg-white/10 cursor-pointer" title="关闭">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="relative w-full max-w-4xl flex-1 flex items-center justify-center min-h-0">
+      <button id="lightboxPrevBtn" type="button" class="hidden absolute left-1 sm:left-2 z-10 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 border border-white/15 text-white flex items-center justify-center cursor-pointer" title="上一张">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <img id="lightboxImg" src="" alt="图片预览" class="max-w-full max-h-[80vh] object-contain rounded-lg select-none" />
+      <button id="lightboxNextBtn" type="button" class="hidden absolute right-1 sm:right-2 z-10 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 border border-white/15 text-white flex items-center justify-center cursor-pointer" title="下一张">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+    <div id="lightboxMeta" class="pt-3 text-[11px] font-mono text-zinc-400"></div>
+  </div>
+
   <!-- ==================== 自定义确认弹窗 ==================== -->
-  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/50 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="confirmModal" class="hidden fixed inset-0 z-[60] bg-black/50 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-card border border-borderSubtle rounded-2xl p-5 shadow-2xl space-y-4">
       <div>
         <h3 id="confirmTitle" class="text-base font-semibold text-zinc-900 dark:text-zinc-100">确认操作</h3>
@@ -642,6 +679,9 @@
       searchQuery: '',
       activeDetailProductId: null,
       editingPurchaseId: null,
+      lightboxImages: [],
+      lightboxIndex: 0,
+      lightboxCanDelete: false,
       aiImages: [],
       pendingDraftItems: [],
       preparedBackupFile: null,
@@ -867,13 +907,27 @@
       return highestStage;
     }
 
+    function getProductImages(productId) {
+      return appState.images
+        .filter((img) => !img.deleted_at && img.product_id === productId && img.dataUrl)
+        .sort((a, b) => ((a.created_at || '') > (b.created_at || '') ? 1 : -1));
+    }
+
     async function softDeleteProduct(productId) {
       const product = appState.products.find((p) => p.id === productId);
       if (!product) return;
       const ts = nowISO();
       product.deleted_at = ts;
       product.updated_at = ts;
-      await Repo.put('products', product);
+      const batch = [{ store: 'products', record: product }];
+      appState.images
+        .filter((img) => !img.deleted_at && img.product_id === productId)
+        .forEach((img) => {
+          img.deleted_at = ts;
+          img.updated_at = ts;
+          batch.push({ store: 'images', record: img });
+        });
+      await Repo.putBatch(batch);
       await loadAllData();
       renderApp();
       showToast('已删除该商品记录');
@@ -885,12 +939,50 @@
       const ts = nowISO();
       pu.deleted_at = ts;
       pu.updated_at = ts;
-      await Repo.put('purchases', pu);
+      const batch = [{ store: 'purchases', record: pu }];
+      // 保留商品下的图片，仅解绑已删除的购买记录引用
+      appState.images
+        .filter((img) => !img.deleted_at && img.purchase_id === purchaseId)
+        .forEach((img) => {
+          img.purchase_id = null;
+          img.updated_at = ts;
+          batch.push({ store: 'images', record: img });
+        });
+      await Repo.putBatch(batch);
       if (appState.editingPurchaseId === purchaseId) appState.editingPurchaseId = null;
       await loadAllData();
       renderApp();
       if (appState.activeDetailProductId) renderDetailModal(appState.activeDetailProductId);
       showToast('已删除该笔购买记录');
+    }
+
+    async function softDeleteImage(imageId) {
+      const img = appState.images.find((x) => x.id === imageId && !x.deleted_at);
+      if (!img) return;
+      const ts = nowISO();
+      img.deleted_at = ts;
+      img.updated_at = ts;
+      const batch = [{ store: 'images', record: img }];
+
+      const product = appState.products.find((p) => p.id === img.product_id);
+      if (product && product.cover_image_id === imageId) {
+        const remaining = getProductImages(product.id).filter((x) => x.id !== imageId);
+        product.cover_image_id = remaining.length ? remaining[0].id : null;
+        product.updated_at = ts;
+        batch.push({ store: 'products', record: product });
+      }
+      appState.purchases
+        .filter((pu) => !pu.deleted_at && Array.isArray(pu.image_ids) && pu.image_ids.includes(imageId))
+        .forEach((pu) => {
+          pu.image_ids = pu.image_ids.filter((id) => id !== imageId);
+          pu.updated_at = ts;
+          batch.push({ store: 'purchases', record: pu });
+        });
+
+      await Repo.putBatch(batch);
+      await loadAllData();
+      if (appState.activeDetailProductId) renderDetailModal(appState.activeDetailProductId);
+      showToast('已删除图片');
     }
 
     async function findOrCreateBrand(brandName) {
@@ -1273,6 +1365,50 @@
         ? p.attrs.map((a) => `<span class="px-2.5 py-1 rounded-full bg-canvas border border-borderSubtle text-xs text-zinc-700 dark:text-zinc-300">${escapeHtml(a.key)}: ${escapeHtml(a.value)}</span>`).join('')
         : '<span class="text-xs text-zinc-500">暂无成分或参数标签（点右上角「编辑信息」可补充）</span>';
 
+      // 商品图片缩略图（无图时隐藏网格，仅保留极轻补传入口）
+      const prodImages = getProductImages(p.id);
+      const imgTitle = $('detailImagesTitle');
+      const imgGrid = $('detailImagesGrid');
+      const addImgBtn = $('detailAddImageBtn');
+
+      if (prodImages.length) {
+        imgTitle.textContent = `商品图片 (${prodImages.length}/4)`;
+        imgTitle.classList.remove('hidden');
+        addImgBtn.textContent = '+ 补传图片';
+        addImgBtn.className = prodImages.length >= 4
+          ? 'hidden'
+          : 'text-xs text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 cursor-pointer';
+        imgGrid.classList.remove('hidden');
+        imgGrid.innerHTML = prodImages.map((img, idx) => `
+          <div class="relative aspect-square rounded-xl overflow-hidden border border-borderSubtle bg-canvas group">
+            <img src="${img.dataUrl}" data-preview-idx="${idx}" alt="商品图片"
+              class="detail-thumb-img w-full h-full object-cover cursor-pointer" />
+            <button type="button" data-del-img="${img.id}" title="删除图片"
+              class="del-detail-img-btn absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 hover:bg-red-600 text-white text-xs flex items-center justify-center cursor-pointer">×</button>
+          </div>
+        `).join('');
+
+        imgGrid.querySelectorAll('.detail-thumb-img').forEach((el) => {
+          el.addEventListener('click', () => {
+            openLightbox(prodImages, Number(el.dataset.previewIdx), true);
+          });
+        });
+        imgGrid.querySelectorAll('.del-detail-img-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            showConfirm('删除图片', '确定删除这张图片吗？').then((ok) => {
+              if (ok) softDeleteImage(btn.dataset.delImg);
+            });
+          });
+        });
+      } else {
+        imgTitle.classList.add('hidden');
+        imgGrid.classList.add('hidden');
+        imgGrid.innerHTML = '';
+        addImgBtn.textContent = '+ 添加图片';
+        addImgBtn.className = 'text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200 cursor-pointer';
+      }
+
       const purchases = appState.purchases
         .filter((pu) => !pu.deleted_at && pu.product_id === p.id)
         .sort((a, b) => ((b.bought_at || b.created_at) > (a.bought_at || a.created_at) ? 1 : -1));
@@ -1392,6 +1528,35 @@
         : '<div class="text-xs text-zinc-500 py-2">暂无评价事件</div>';
     }
 
+    function openLightbox(images, startIndex = 0, canDelete = false) {
+      if (!images || !images.length) return;
+      appState.lightboxImages = images;
+      appState.lightboxIndex = Math.max(0, Math.min(startIndex, images.length - 1));
+      appState.lightboxCanDelete = canDelete;
+      renderLightbox();
+      $('imageLightboxModal').classList.remove('hidden');
+    }
+
+    function renderLightbox() {
+      const imgs = appState.lightboxImages;
+      if (!imgs.length) {
+        $('imageLightboxModal').classList.add('hidden');
+        return;
+      }
+      const idx = Math.max(0, Math.min(appState.lightboxIndex, imgs.length - 1));
+      appState.lightboxIndex = idx;
+      const cur = imgs[idx];
+      $('lightboxImg').src = cur.dataUrl;
+      $('lightboxCounter').textContent = imgs.length > 1 ? `${idx + 1} / ${imgs.length}` : '图片预览';
+      const metaParts = [];
+      if (cur.width && cur.height) metaParts.push(`${cur.width}×${cur.height}`);
+      if (cur.size) metaParts.push(`${(cur.size / 1024).toFixed(0)} KB`);
+      $('lightboxMeta').textContent = metaParts.join(' · ');
+      $('lightboxPrevBtn').classList.toggle('hidden', imgs.length <= 1);
+      $('lightboxNextBtn').classList.toggle('hidden', imgs.length <= 1);
+      $('lightboxDeleteBtn').classList.toggle('hidden', !appState.lightboxCanDelete);
+    }
+
     // =========================================================================
     // 8. 统一录入抽屉与精简草稿确认
     // =========================================================================
@@ -1400,13 +1565,19 @@
       const box = $('aiThumbs');
       box.innerHTML = appState.aiImages.map((img, i) => `
         <div class="relative rounded-xl overflow-hidden border border-borderSubtle bg-canvas">
-          <img src="${img.dataUrl}" class="w-full h-24 object-cover" alt="素材" />
+          <img src="${img.dataUrl}" data-ai-preview="${i}" class="w-full h-24 object-cover cursor-pointer" alt="素材" />
           <button type="button" data-rm-img="${i}" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/75 text-zinc-200 text-xs flex items-center justify-center cursor-pointer">×</button>
           <div class="px-2 py-1 text-[10px] font-mono text-zinc-500 dark:text-zinc-400 truncate">${img.width}×${img.height} · ${(img.size/1024).toFixed(0)}KB</div>
         </div>
       `).join('');
+      box.querySelectorAll('[data-ai-preview]').forEach((el) => {
+        el.addEventListener('click', () => {
+          openLightbox(appState.aiImages, Number(el.dataset.aiPreview), false);
+        });
+      });
       box.querySelectorAll('[data-rm-img]').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
           appState.aiImages.splice(Number(btn.dataset.rmImg), 1);
           renderAiThumbs();
         });
@@ -1711,6 +1882,32 @@
 
           const brandId = await findOrCreateBrand(brandName);
           const productId = uuid();
+          const hasPurchase = priceStr !== '' || boughtAt || channel;
+          const purchaseId = hasPurchase ? uuid() : null;
+
+          const savedImageIds = [];
+          for (const img of appState.aiImages) {
+            const imgId = uuid();
+            savedImageIds.push(imgId);
+            batch.push({
+              store: 'images',
+              record: {
+                id: imgId,
+                product_id: productId,
+                purchase_id: purchaseId,
+                hash: img.hash,
+                role: img.role || 'order_screenshot',
+                dataUrl: img.dataUrl,
+                width: img.width,
+                height: img.height,
+                size: img.size,
+                is_private: false,
+                created_at: ts,
+                updated_at: ts,
+                deleted_at: null,
+              },
+            });
+          }
 
           batch.push({
             store: 'products',
@@ -1722,16 +1919,14 @@
               subcategory: orig.subcategory || null,
               attrs,
               verdict,
-              cover_image_id: null,
+              cover_image_id: savedImageIds[0] || null,
               created_at: ts,
               updated_at: ts,
               deleted_at: null,
             },
           });
 
-          let purchaseId = null;
-          if (priceStr !== '' || boughtAt || channel) {
-            purchaseId = uuid();
+          if (hasPurchase) {
             batch.push({
               store: 'purchases',
               record: {
@@ -1742,7 +1937,7 @@
                 bought_at: boughtAt,
                 channel,
                 variant: orig.variant || '',
-                image_ids: [],
+                image_ids: savedImageIds,
                 created_at: ts,
                 updated_at: ts,
                 deleted_at: null,
@@ -1820,6 +2015,105 @@
         renderApp();
         renderDetailModal(pid);
         showToast('已更新商品信息');
+      };
+
+      // 详情页：补传图片（单商品最多 4 张，默认 is_private = false）
+      $('detailAddImageBtn').onclick = () => $('detailImageInput').click();
+      $('detailImageInput').onchange = async (e) => {
+        const pid = appState.activeDetailProductId;
+        if (!pid) return;
+        const existing = getProductImages(pid);
+        const remain = Math.max(0, 4 - existing.length);
+        const files = Array.from(e.target.files || []).slice(0, remain);
+        $('detailImageInput').value = '';
+        if (!files.length) {
+          if (remain === 0) showToast('每件商品最多保存 4 张图片');
+          return;
+        }
+        const ts = nowISO();
+        const batch = [];
+        for (const f of files) {
+          try {
+            const item = await compressImageFile(f);
+            batch.push({
+              store: 'images',
+              record: {
+                id: uuid(),
+                product_id: pid,
+                purchase_id: null,
+                hash: item.hash,
+                role: 'product_photo',
+                dataUrl: item.dataUrl,
+                width: item.width,
+                height: item.height,
+                size: item.size,
+                is_private: false,
+                created_at: ts,
+                updated_at: ts,
+                deleted_at: null,
+              },
+            });
+          } catch (err) {
+            showToast(err.message);
+          }
+        }
+        const addedCount = batch.length;
+        if (addedCount) {
+          const prod = appState.products.find((p) => p.id === pid);
+          if (prod && !prod.cover_image_id) {
+            prod.cover_image_id = batch[0].record.id;
+            prod.updated_at = ts;
+            batch.push({ store: 'products', record: prod });
+          }
+          await Repo.putBatch(batch);
+          await loadAllData();
+          renderDetailModal(pid);
+          showToast(`已添加 ${addedCount} 张图片`);
+        }
+      };
+
+      // 图片全屏预览 Lightbox 事件
+      const closeLightbox = () => {
+        $('imageLightboxModal').classList.add('hidden');
+        $('lightboxImg').src = '';
+      };
+      $('closeLightboxBtn').onclick = closeLightbox;
+      $('imageLightboxModal').addEventListener('click', (e) => {
+        if (e.target === $('imageLightboxModal')) closeLightbox();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !$('imageLightboxModal').classList.contains('hidden')) {
+          closeLightbox();
+        }
+      });
+      $('lightboxPrevBtn').onclick = (e) => {
+        e.stopPropagation();
+        if (appState.lightboxImages.length <= 1) return;
+        appState.lightboxIndex = (appState.lightboxIndex - 1 + appState.lightboxImages.length) % appState.lightboxImages.length;
+        renderLightbox();
+      };
+      $('lightboxNextBtn').onclick = (e) => {
+        e.stopPropagation();
+        if (appState.lightboxImages.length <= 1) return;
+        appState.lightboxIndex = (appState.lightboxIndex + 1) % appState.lightboxImages.length;
+        renderLightbox();
+      };
+      $('lightboxDeleteBtn').onclick = (e) => {
+        e.stopPropagation();
+        const cur = appState.lightboxImages[appState.lightboxIndex];
+        if (!cur || !cur.id) return;
+        showConfirm('删除图片', '确定删除这张图片吗？').then(async (ok) => {
+          if (!ok) return;
+          await softDeleteImage(cur.id);
+          const nextImgs = appState.activeDetailProductId ? getProductImages(appState.activeDetailProductId) : [];
+          if (nextImgs.length) {
+            appState.lightboxImages = nextImgs;
+            appState.lightboxIndex = Math.min(appState.lightboxIndex, nextImgs.length - 1);
+            renderLightbox();
+          } else {
+            closeLightbox();
+          }
+        });
       };
 
       // 详情页：删除商品、记复购、追加评价事件
@@ -1939,7 +2233,9 @@
         const filename = `consumer-db-backup-${todayYYYYMMDD()}.json`;
         appState.preparedBackupFile = new File([blob], filename, { type: 'application/json' });
         $('downloadBackupBtn').classList.remove('hidden');
-        showToast('备份包已打包完成，请点击「2. 分享 / 保存备份文件」');
+        const activeImgCount = payload.data.images.filter((i) => !i.deleted_at).length;
+        const kb = Math.max(1, Math.round(blob.size / 1024));
+        showToast(`备份包已就绪（含 ${activeImgCount} 张图片，共 ${kb} KB），请点击「2. 分享 / 保存」`);
       };
 
       $('downloadBackupBtn').onclick = async () => {
