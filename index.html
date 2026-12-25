@@ -317,9 +317,15 @@
 
         <!-- 精简后的可编辑草稿确认区 -->
         <div id="draftReviewArea" class="hidden space-y-3 pt-3 border-t border-borderSubtle">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">核对内容后入库</h3>
-            <span id="draftItemCount" class="text-xs text-zinc-500 dark:text-zinc-400 font-mono"></span>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="mergeDraftItemsBtn" type="button"
+                class="hidden px-2.5 py-1 rounded-lg bg-canvas hover:bg-zinc-200/70 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-borderSubtle text-xs font-medium text-zinc-700 dark:text-zinc-200 cursor-pointer transition">
+                合并为一条
+              </button>
+              <span id="draftItemCount" class="text-xs text-zinc-500 dark:text-zinc-400 font-mono"></span>
+            </div>
           </div>
           <div id="draftItemsContainer" class="space-y-3"></div>
 
@@ -800,7 +806,9 @@
 2. 严禁编造或猜测未提及的字段！素材里没有或看不清的价格、日期、渠道、品牌一律填 null。
 3. 日期：仅在素材明确给出时间（如“昨天”“上个月”“2025年10月”）时结合 context.today 换算为 YYYY-MM-DD；如果用户只是回忆一件老物件而未提具体日期，填 null。
 4. 价格：数字，单位元，不带货币符号。区分折后实付总价 (total_price) 与原价，忽略运费、优惠券、积分。未提及填 null。
-5. 一段话或一张小票含多件商品时，每件输出一个 item。
+5. 多件商品拆分与同店餐食合并规则：
+   - 如果是同一家餐饮/外卖店的一顿饭（例如烧烤、炒菜、奶茶小吃拼单、拍一桌菜或同一家店的外卖订单截图），默认合并输出为 1 个 item：product_name 和 brand.name 填店名（没有店名则写餐食统称，如“烧烤外卖”），category 填 "food"，total_price 填整单实付总价，各道菜收进 attrs（有明确褒贬时可按 key 写“推荐”/“避坑”，否则写“菜品”，多个菜用“/”分隔），整体和单菜体验写进 review_note。
+   - 如果是超市/电商订单含多件不同零售商品（如同时买鸡腿、纸巾、衣服），仍按商品拆分为多个 item。
 6. 品牌：先在 known_brands 里按名称和别名匹配；没命中则 matched_brand_id 为 null，name 写素材原文；没有品牌填 null。
 7. attrs：只提取对未来复购有用的参数（如净含量、面料成分、尺码、版型、口味、规格），key 用简短中文。
 8. 评价提取（重要）：
@@ -857,6 +865,7 @@
       lightboxCanDelete: false,
       aiImages: [],
       pendingDraftItems: [],
+      pendingRawJsonText: '',
       preparedBackupFile: null,
       engineConfig: loadEngineConfig(),
       themeMode: loadThemeMode(),
@@ -2037,7 +2046,9 @@
 
     function renderDraftReview(items, rawJsonText) {
       appState.pendingDraftItems = items;
+      appState.pendingRawJsonText = rawJsonText || '';
       $('draftItemCount').textContent = `共 ${items.length} 件商品`;
+      $('mergeDraftItemsBtn').classList.toggle('hidden', items.length <= 1);
       if (rawJsonText) {
         $('rawModelJsonBox').textContent = rawJsonText;
         $('rawJsonDetails').classList.remove('hidden');
@@ -2432,9 +2443,104 @@
         }
       };
 
+      $('mergeDraftItemsBtn').onclick = () => {
+        const cards = [...$('draftItemsContainer').querySelectorAll('.draft-card')];
+        if (cards.length <= 1) return;
+
+        const rows = cards.map((card) => {
+          const idx = Number(card.dataset.idx);
+          const orig = appState.pendingDraftItems[idx] || {};
+          return {
+            name: card.querySelector('[data-f="product_name"]').value.trim(),
+            brandName: card.querySelector('[data-f="brand_name"]').value.trim(),
+            verdict: card.querySelector('[data-f="verdict"]').value || null,
+            reviewNote: card.querySelector('[data-f="review_note"]').value.trim(),
+            category: card.querySelector('[data-f="category"]')?.value || orig.category || 'other',
+            priceStr: card.querySelector('[data-f="total_price"]').value.trim(),
+            boughtAt: card.querySelector('[data-f="bought_at"]').value || null,
+            channel: card.querySelector('[data-f="channel"]').value.trim(),
+            attrs: parseAttrsString(card.querySelector('[data-f="attrs"]').value),
+            orig,
+          };
+        });
+
+        const firstBrand = rows.map((r) => r.brandName).find(Boolean) || '';
+        const mergedName = firstBrand || rows.map((r) => r.name).filter(Boolean).slice(0, 2).join(' + ') || '合并记录';
+        const mergedCategory = rows.some((r) => r.category === 'food')
+          ? 'food'
+          : (rows.map((r) => r.category).find((c) => c && c !== 'other') || 'other');
+
+        const priceNums = rows.map((r) => (r.priceStr !== '' ? Number(r.priceStr) : NaN)).filter((n) => !Number.isNaN(n));
+        const mergedPrice = priceNums.length
+          ? Math.round(priceNums.reduce((sum, n) => sum + n, 0) * 100) / 100
+          : null;
+
+        const mergedBoughtAt = rows.map((r) => r.boughtAt).find(Boolean) || null;
+        const mergedChannel = rows.map((r) => r.channel).find(Boolean) || '';
+
+        const rebuyNames = [];
+        const avoidNames = [];
+        const otherNames = [];
+        rows.forEach((r) => {
+          if (!r.name || r.name === mergedName) return;
+          if (r.verdict === 'rebuy') rebuyNames.push(r.name);
+          else if (r.verdict === 'avoid') avoidNames.push(r.name);
+          else otherNames.push(r.name);
+        });
+
+        const mergedAttrs = [];
+        const attrSet = new Set();
+        const pushAttr = (key, value) => {
+          const v = (value || '').trim();
+          if (!v) return;
+          const sig = `${key}:${v}`;
+          if (!attrSet.has(sig)) {
+            attrSet.add(sig);
+            mergedAttrs.push({ key, value: v });
+          }
+        };
+
+        if (rebuyNames.length) pushAttr('推荐', rebuyNames.join('/'));
+        if (avoidNames.length) pushAttr('避坑', avoidNames.join('/'));
+        if (otherNames.length) pushAttr(mergedCategory === 'food' ? '菜品' : '明细', otherNames.join('/'));
+        rows.forEach((r) => {
+          r.attrs.forEach((a) => pushAttr(a.key, a.value));
+        });
+
+        const notes = [];
+        rows.forEach((r) => {
+          if (!r.reviewNote) return;
+          notes.push(r.name && rows.length > 1 ? `${r.name}：${r.reviewNote}` : r.reviewNote);
+        });
+        const mergedNote = notes.join('；');
+
+        const nonNullVerdicts = [...new Set(rows.map((r) => r.verdict).filter(Boolean))];
+        const mergedVerdict = nonNullVerdicts.length === 1 ? nonNullVerdicts[0] : null;
+
+        const mergedItem = {
+          brand: { name: firstBrand || null, matched_brand_id: null, confidence: 1 },
+          product_name: mergedName,
+          category: mergedCategory,
+          subcategory: rows.map((r) => r.orig.subcategory).find(Boolean) || null,
+          variant: null,
+          quantity: 1,
+          total_price: mergedPrice,
+          bought_at: mergedBoughtAt,
+          channel: mergedChannel || null,
+          attrs: mergedAttrs,
+          verdict: mergedVerdict,
+          review_note: mergedNote || null,
+          warnings: [],
+        };
+
+        renderDraftReview([mergedItem], appState.pendingRawJsonText);
+        showToast('已合并为 1 条记录');
+      };
+
       $('discardDraftBtn').onclick = () => {
         $('draftReviewArea').classList.add('hidden');
         appState.pendingDraftItems = [];
+        appState.pendingRawJsonText = '';
       };
 
       // 确认草稿入库
