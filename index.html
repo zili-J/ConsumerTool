@@ -83,91 +83,107 @@
 </head>
 <body class="min-h-screen bg-canvas text-zinc-900 dark:text-zinc-100 font-sans selection:bg-zinc-300 dark:selection:bg-zinc-700 selection:text-zinc-900 dark:selection:text-white transition-colors duration-150">
 
-  <!-- ==================== 顶部导航栏 ==================== -->
+  <!-- ==================== 顶部导航栏（极简单行） ==================== -->
   <header class="sticky top-0 z-30 border-b border-borderSubtle bg-canvas/90 backdrop-blur-md">
-    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-8 h-8 rounded-lg bg-card border border-borderSubtle flex items-center justify-center text-emerald-600 dark:text-emerald-400 font-semibold text-sm shrink-0 shadow-xs">
           库
         </div>
-        <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 leading-tight">消费决策库</h1>
-          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
-            <span id="headerStorageBadge" class="inline-flex items-center gap-1">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              数据存储：当前浏览器 IndexedDB 本地存储
-            </span>
-            <span class="text-zinc-400 dark:text-zinc-600 hidden sm:inline">·</span>
-            <span id="headerEngineBadge" class="text-zinc-500 dark:text-zinc-400 truncate max-w-[260px]">
-              当前解析引擎：内置 Gemini 3 Flash 多模态模型
-            </span>
-          </div>
-        </div>
+        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 truncate">消费决策库</h1>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap">
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="openFoodBtn" type="button" title="今天吃啥"
+          class="hidden sm:inline-flex px-3 py-1.5 rounded-full bg-card hover:bg-cardHover border border-borderSubtle text-zinc-700 dark:text-zinc-200 text-xs sm:text-sm font-medium transition cursor-pointer items-center gap-1.5">
+          <span aria-hidden="true">🎲</span>
+          <span>吃啥</span>
+        </button>
         <button id="openCaptureBtn" type="button"
-          class="hidden sm:inline-flex px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-xs sm:text-sm font-medium transition cursor-pointer items-center gap-1.5">
-          <span>+ 记一笔</span>
+          class="hidden sm:inline-flex px-3.5 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-xs sm:text-sm font-medium transition cursor-pointer items-center gap-1">
+          <span>+ 记录</span>
         </button>
-        <button id="themeToggleBtn" type="button" title="切换外观主题（自动跟随系统 / 浅色 / 深色）"
-          class="px-3 py-2 rounded-lg bg-card hover:bg-cardHover border border-borderSubtle text-zinc-700 dark:text-zinc-200 text-xs sm:text-sm font-medium transition cursor-pointer inline-flex items-center gap-1.5">
-          <span id="themeToggleIcon" class="text-xs leading-none">◐</span>
-          <span id="themeToggleLabel">自动</span>
+        <button id="themeToggleBtn" type="button" title="切换外观主题（自动 / 浅色 / 深色）" aria-label="切换外观主题"
+          class="w-9 h-9 rounded-full bg-card hover:bg-cardHover border border-borderSubtle text-zinc-700 dark:text-zinc-200 transition cursor-pointer inline-flex items-center justify-center">
+          <span id="themeToggleIcon" class="text-sm leading-none">◐</span>
         </button>
-        <button id="openSettingsBtn" type="button"
-          class="px-3 py-2 rounded-lg bg-card hover:bg-cardHover border border-borderSubtle text-zinc-700 dark:text-zinc-200 text-xs sm:text-sm font-medium transition cursor-pointer">
-          备份 / 设置
-        </button>
-        <button id="headerClearAllBtn" type="button"
-          class="px-3 py-2 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 dark:bg-red-950/30 dark:hover:bg-red-950/60 dark:border-red-900/50 dark:text-red-400 text-xs sm:text-sm font-medium transition cursor-pointer">
-          清空数据
+        <button id="openSettingsBtn" type="button" title="备份与设置" aria-label="备份与设置"
+          class="w-9 h-9 rounded-full bg-card hover:bg-cardHover border border-borderSubtle text-zinc-700 dark:text-zinc-200 transition cursor-pointer inline-flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
         </button>
       </div>
     </div>
   </header>
 
   <!-- ==================== 主内容区 ==================== -->
-  <main class="main-safe-bottom max-w-[1360px] mx-auto px-4 sm:px-6 py-5 sm:py-6">
+  <main class="main-safe-bottom max-w-[1360px] mx-auto px-4 sm:px-6 py-4 sm:py-6">
     <!-- 筛选栏 -->
-    <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-6">
+    <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4 sm:mb-5">
       <div class="relative w-full lg:w-72 shrink-0">
         <svg class="w-4 h-4 text-zinc-400 dark:text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
         </svg>
-        <input id="searchInput" type="text" placeholder="搜索商品名、品牌、别名或标签"
+        <input id="searchInput" type="text" placeholder="搜索商品名、品牌或标签"
           class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-card border border-borderSubtle text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-borderFocus transition" />
       </div>
 
-      <div class="flex flex-wrap items-center gap-2.5">
-        <div id="verdictTabs" class="inline-flex items-center p-1 rounded-full bg-card border border-borderSubtle overflow-x-auto max-w-full">
-          <button data-filter="all" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap bg-zinc-900 text-white dark:bg-zinc-800 dark:text-white">
+      <div class="flex items-center gap-2 overflow-x-auto pb-0.5 -mx-1 px-1">
+        <div id="verdictTabs" class="inline-flex items-center gap-1.5 shrink-0">
+          <button data-filter="all" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950">
             全部
           </button>
-          <button data-filter="due" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200 inline-flex items-center gap-1.5">
+          <button data-filter="due" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap bg-card border border-borderSubtle text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white inline-flex items-center gap-1.5">
             <span>待回访</span>
-            <span id="dueCountBadge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/30">0</span>
+            <span id="dueCountBadge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-zinc-200/80 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">0</span>
           </button>
-          <button data-filter="rebuy" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200">
-            明确回购
+          <button data-filter="rebuy" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap bg-card border border-borderSubtle text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">
+            回购
           </button>
-          <button data-filter="avoid" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200">
+          <button data-filter="avoid" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap bg-card border border-borderSubtle text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">
             避坑
           </button>
-          <button data-filter="meh" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200">
+          <button data-filter="meh" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap bg-card border border-borderSubtle text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">
             平庸
           </button>
         </div>
 
         <select id="brandSelect"
-          class="px-3.5 py-2 rounded-xl bg-card border border-borderSubtle text-xs sm:text-sm text-zinc-800 dark:text-zinc-200 focus:outline-none focus:border-borderFocus cursor-pointer min-w-[138px]">
-          <option value="all">所有品牌 (0)</option>
+          class="px-3 py-1.5 rounded-full bg-card border border-borderSubtle text-xs sm:text-sm text-zinc-700 dark:text-zinc-200 focus:outline-none focus:border-borderFocus cursor-pointer shrink-0">
+          <option value="all">品牌</option>
         </select>
       </div>
     </section>
 
+    <!-- 待回访非打扰轻提醒卡片（Step 5） -->
+    <section id="dueReminderBanner" class="hidden mb-4 p-3.5 rounded-2xl bg-amber-50/75 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/40 space-y-2.5">
+      <div class="flex items-center justify-between gap-2 text-xs">
+        <div class="inline-flex items-center gap-1.5 text-amber-700 dark:text-amber-300 font-medium">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+          <span id="dueReminderMeta">待回访</span>
+        </div>
+        <div class="flex items-center gap-2.5 text-zinc-500 dark:text-zinc-400">
+          <button id="dueReminderNextBtn" type="button" class="hidden hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer">换一个</button>
+          <button id="dueReminderDismissBtn" type="button" title="今天不再提示" class="hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer text-sm leading-none">×</button>
+        </div>
+      </div>
+      <div id="dueReminderTitle" class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 leading-snug"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-quick-verdict="rebuy" class="quick-verdict-btn px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/60 dark:text-emerald-300 dark:border-emerald-800/60 cursor-pointer transition">明确回购</button>
+          <button type="button" data-quick-verdict="meh" class="quick-verdict-btn px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-950/50 dark:hover:bg-amber-900/60 dark:text-amber-300 dark:border-amber-800/60 cursor-pointer transition">平庸</button>
+          <button type="button" data-quick-verdict="avoid" class="quick-verdict-btn px-2.5 py-1 rounded-full text-xs font-medium bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 dark:bg-red-950/50 dark:hover:bg-red-900/60 dark:text-red-300 dark:border-red-800/60 cursor-pointer transition">避坑</button>
+        </div>
+        <button id="dueReminderDetailBtn" type="button" class="text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200 cursor-pointer">
+          去详评 &gt;
+        </button>
+      </div>
+    </section>
+
     <!-- 品牌聚合统计头 -->
-    <section id="brandSummaryBar" class="hidden mb-5 p-4 rounded-2xl bg-card border border-borderSubtle flex flex-wrap items-center justify-between gap-3">
+    <section id="brandSummaryBar" class="hidden mb-4 p-4 rounded-2xl bg-card border border-borderSubtle flex flex-wrap items-center justify-between gap-3">
       <div>
         <div class="text-xs text-zinc-500 dark:text-zinc-400">品牌画像聚合</div>
         <div id="brandSummaryTitle" class="text-base font-semibold text-zinc-900 dark:text-zinc-100 mt-0.5"></div>
@@ -175,8 +191,8 @@
       <div id="brandSummaryStats" class="flex flex-wrap items-center gap-4 text-xs sm:text-sm"></div>
     </section>
 
-    <!-- 商品卡片网格 -->
-    <section id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></section>
+    <!-- 商品卡片网格（极简） -->
+    <section id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4"></section>
 
     <!-- 空状态 -->
     <section id="emptyState" class="hidden py-24 px-4 text-center rounded-2xl border border-dashed border-borderSubtle bg-card/60 dark:bg-card/40">
@@ -185,23 +201,29 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
         </svg>
       </div>
-      <p id="emptyStateTitle" class="text-sm sm:text-base font-medium text-zinc-800 dark:text-zinc-200">暂无商品记录，点击「记一笔」</p>
+      <p id="emptyStateTitle" class="text-sm sm:text-base font-medium text-zinc-800 dark:text-zinc-200">暂无商品记录，点击「记录」</p>
       <p class="text-xs text-zinc-500 mt-1.5">直接语音口述或传小票截图，AI 自动整理成档案并仅存于本地浏览器。</p>
       <button id="emptyCaptureBtn" type="button"
-        class="mt-5 px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-xs sm:text-sm font-medium transition cursor-pointer">
-        + 记下第一件商品
+        class="mt-5 px-4 py-2 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-xs sm:text-sm font-medium transition cursor-pointer">
+        + 记录第一件商品
       </button>
     </section>
   </main>
 
-  <!-- 移动端右下角悬浮录入按钮（z-30，弹窗 z-40/z-50 打开时自动覆盖） -->
+  <!-- 移动端底部一左一右悬浮按钮（左：输出「🎲 吃啥」 / 右：输入「+ 记录」） -->
+  <button id="fabFoodBtn" type="button"
+    style="bottom: calc(1.25rem + env(safe-area-inset-bottom));"
+    class="sm:hidden fixed left-4 z-30 px-4 py-2.5 rounded-full bg-card hover:bg-cardHover border border-borderSubtle text-zinc-800 dark:text-zinc-100 text-sm font-medium shadow-lg active:scale-95 transition cursor-pointer inline-flex items-center gap-1.5">
+    <span aria-hidden="true" class="text-base leading-none">🎲</span>
+    <span>吃啥</span>
+  </button>
   <button id="fabCaptureBtn" type="button"
     style="bottom: calc(1.25rem + env(safe-area-inset-bottom));"
-    class="sm:hidden fixed right-4 z-30 px-4 py-3 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-sm font-medium shadow-lg active:scale-95 transition cursor-pointer inline-flex items-center gap-1.5">
+    class="sm:hidden fixed right-4 z-30 px-4 py-2.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-sm font-medium shadow-lg active:scale-95 transition cursor-pointer inline-flex items-center gap-1.5">
     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4"/>
     </svg>
-    <span>记一笔</span>
+    <span>记录</span>
   </button>
 
   <!-- 全局品牌自动补全列表 -->
@@ -213,7 +235,7 @@
       <!-- 弹窗头 -->
       <div class="px-5 py-4 border-b border-borderSubtle flex items-center justify-between gap-2">
         <div>
-          <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">记一笔</h2>
+          <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">记录</h2>
           <p id="captureEngineInfo" class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">当前解析引擎：内置 Gemini 3 Flash 多模态模型 · 数据仅存本地 IndexedDB</p>
         </div>
         <button id="closeCaptureBtn" type="button" class="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800 cursor-pointer">
@@ -291,10 +313,21 @@
     </div>
   </div>
 
-  <!-- ==================== 商品详情与评价时间轴 弹窗 ==================== -->
+  <!-- ==================== 商品详情与评价时间轴 弹窗（支持左右滑动切换） ==================== -->
   <div id="detailModal" class="hidden fixed inset-0 z-40 bg-black/40 dark:bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="w-full sm:max-w-2xl max-h-[92vh] bg-card border border-borderSubtle rounded-t-2xl sm:rounded-2xl flex flex-col overflow-hidden shadow-2xl">
-      <div class="px-5 py-4 border-b border-borderSubtle flex items-start justify-between gap-3">
+    <div id="detailModalCard" class="w-full sm:max-w-2xl max-h-[92vh] bg-card border border-borderSubtle rounded-t-2xl sm:rounded-2xl flex flex-col overflow-hidden shadow-2xl transition-opacity duration-150">
+      <!-- 顶部序号与左右切换条 -->
+      <div id="detailNavBar" class="hidden px-5 pt-2.5 pb-1 flex items-center justify-between text-[11px] text-zinc-400 dark:text-zinc-500">
+        <button id="detailPrevBtn" type="button" class="inline-flex items-center gap-0.5 hover:text-zinc-900 dark:hover:text-zinc-200 cursor-pointer py-0.5">
+          <span>‹ 上一件</span>
+        </button>
+        <span id="detailIndexIndicator" class="font-mono">1 / 1</span>
+        <button id="detailNextBtn" type="button" class="inline-flex items-center gap-0.5 hover:text-zinc-900 dark:hover:text-zinc-200 cursor-pointer py-0.5">
+          <span>下一件 ›</span>
+        </button>
+      </div>
+
+      <div class="px-5 py-3.5 border-b border-borderSubtle flex items-start justify-between gap-3">
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <span id="detailBrand" class="text-xs text-zinc-500 dark:text-zinc-400"></span>
@@ -306,7 +339,7 @@
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="detailEditProductBtn" type="button"
             class="px-2.5 py-1.5 rounded-lg bg-canvas hover:bg-zinc-200/70 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-borderSubtle text-zinc-700 dark:text-zinc-200 text-xs font-medium cursor-pointer">
-            编辑信息
+            编辑
           </button>
           <button id="detailDeleteProductBtn" type="button"
             class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 dark:bg-red-950/40 dark:hover:bg-red-900/60 dark:border-red-900/50 dark:text-red-400 text-xs font-medium cursor-pointer">
@@ -318,7 +351,7 @@
         </div>
       </div>
 
-      <div class="p-5 overflow-y-auto space-y-6 flex-1">
+      <div id="detailModalBody" class="p-5 overflow-y-auto space-y-6 flex-1">
         <!-- 编辑商品基础信息表单 -->
         <div id="editProductForm" class="hidden p-4 rounded-xl bg-canvas border border-borderFocus space-y-3">
           <div class="text-xs font-semibold text-zinc-800 dark:text-zinc-200">修改商品信息</div>
@@ -439,6 +472,54 @@
 
           <div id="detailTimelineList" class="space-y-2.5"></div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 今天吃啥 单卡抽签弹窗（Step 1） ==================== -->
+  <div id="foodPickerModal" class="hidden fixed inset-0 z-40 bg-black/45 dark:bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-card border border-borderSubtle rounded-3xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">今天吃啥</h2>
+        <div class="flex items-center gap-2">
+          <button id="foodOnlyRebuyBtn" type="button"
+            class="px-2.5 py-1 rounded-full text-xs font-medium border transition cursor-pointer inline-flex items-center gap-1.5">
+            <span id="foodOnlyRebuyDot" class="w-1.5 h-1.5 rounded-full"></span>
+            <span>只看回购</span>
+          </button>
+          <button id="closeFoodModalBtn" type="button" class="p-1 rounded-lg text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800 cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 有候选时的抽签卡片 -->
+      <div id="foodResultView" class="space-y-3.5">
+        <div id="foodPhotoWrap" class="hidden rounded-2xl overflow-hidden border border-borderSubtle bg-canvas">
+          <img id="foodPhotoImg" src="" alt="美食照片" class="w-full aspect-[16/10] object-cover cursor-pointer" />
+        </div>
+        <div class="space-y-1">
+          <h3 id="foodItemName" class="text-lg font-semibold text-zinc-900 dark:text-zinc-100 leading-snug cursor-pointer hover:underline"></h3>
+          <div id="foodItemMeta" class="text-xs text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5 flex-wrap"></div>
+        </div>
+        <div id="foodItemQuote" class="hidden px-3.5 py-2.5 rounded-xl bg-canvas border border-borderSubtle/80 text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed"></div>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button id="foodRerollBtn" type="button"
+            class="py-2.5 rounded-xl bg-card hover:bg-cardHover border border-borderSubtle text-zinc-800 dark:text-zinc-100 text-sm font-medium transition cursor-pointer">
+            换一个
+          </button>
+          <button id="foodChooseBtn" type="button"
+            class="py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-sm font-medium transition cursor-pointer">
+            就吃它
+          </button>
+        </div>
+      </div>
+
+      <!-- 无候选时的空提示 -->
+      <div id="foodEmptyView" class="hidden py-8 text-center space-y-2">
+        <div class="text-2xl">🍽️</div>
+        <p id="foodEmptyText" class="text-sm text-zinc-700 dark:text-zinc-300 font-medium"></p>
+        <p id="foodEmptyHint" class="text-xs text-zinc-500"></p>
       </div>
     </div>
   </div>
@@ -578,7 +659,7 @@
   </div>
 
   <!-- ==================== 轻提示 Toast ==================== -->
-  <div id="toast" style="bottom: calc(1.25rem + env(safe-area-inset-bottom));" class="hidden fixed left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs sm:text-sm text-zinc-100 shadow-xl whitespace-nowrap max-w-[90vw] truncate"></div>
+  <div id="toast" style="bottom: calc(1.25rem + env(safe-area-inset-bottom));" class="hidden fixed left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs sm:text-sm text-zinc-100 shadow-xl whitespace-nowrap max-w-[90vw] truncate"></div>
 
   <script>
     // =========================================================================
@@ -590,6 +671,7 @@
     const CFG_STORAGE_KEY = 'consumer_db_engine_cfg_v1';
     const LAST_BACKUP_KEY = 'consumer_db_last_backup_at';
     const THEME_STORAGE_KEY = 'consumer_db_theme_v1';
+    const DUE_DISMISSED_KEY = 'consumer_db_due_dismissed_date_v1';
 
     const THEME_META = {
       system: { label: '自动', icon: '◐', next: 'light', toast: '外观已切换为：浅色' },
@@ -598,11 +680,11 @@
     };
 
     const VERDICT_META = {
-      rebuy:   { label: '明确回购', cls: 'text-emerald-600 dark:text-emerald-400' },
-      avoid:   { label: '避坑', cls: 'text-red-600 dark:text-red-400' },
-      meh:     { label: '平庸', cls: 'text-amber-600 dark:text-amber-400' },
-      retired: { label: '已淘汰', cls: 'text-zinc-500' },
-      null:    { label: '未定论', cls: 'text-zinc-500 dark:text-zinc-400' },
+      rebuy:   { label: '明确回购', cls: 'text-emerald-600 dark:text-emerald-400', dot: 'bg-emerald-500' },
+      avoid:   { label: '避坑', cls: 'text-red-600 dark:text-red-400', dot: 'bg-red-500' },
+      meh:     { label: '平庸', cls: 'text-amber-600 dark:text-amber-400', dot: 'bg-amber-500' },
+      retired: { label: '已淘汰', cls: 'text-zinc-500', dot: 'bg-zinc-400' },
+      null:    { label: '未定论', cls: 'text-zinc-500 dark:text-zinc-400', dot: 'bg-zinc-400' },
     };
 
     const CATEGORY_LABELS = {
@@ -677,8 +759,12 @@
       filterVerdict: 'all',
       filterBrandId: 'all',
       searchQuery: '',
+      filteredProductIds: [],
       activeDetailProductId: null,
       editingPurchaseId: null,
+      activeDueReminderId: null,
+      foodOnlyRebuy: false,
+      activeFoodProductId: null,
       lightboxImages: [],
       lightboxIndex: 0,
       lightboxCanDelete: false,
@@ -710,7 +796,7 @@
       document.documentElement.classList.toggle('dark', isDark);
       const meta = THEME_META[appState.themeMode];
       if ($('themeToggleIcon')) $('themeToggleIcon').textContent = meta.icon;
-      if ($('themeToggleLabel')) $('themeToggleLabel').textContent = meta.label;
+      if ($('themeToggleBtn')) $('themeToggleBtn').title = `外观：${meta.label}（点击切换）`;
     }
 
     function cycleThemeMode() {
@@ -877,34 +963,67 @@
       }
     }
 
-    function getProductDueStage(product) {
+    function getProductDueInfo(product) {
       if (product.deleted_at || product.verdict) return null;
+      const prodEvs = appState.review_events.filter(
+        (ev) => !ev.deleted_at && ev.product_id === product.id
+      );
+      if (prodEvs.some((ev) => ev.kind === 'skip')) return null;
+
+      const todayMs = new Date(todayYYYYMMDD() + 'T00:00:00').getTime();
       const purchases = appState.purchases.filter(
         (pu) => !pu.deleted_at && pu.product_id === product.id && pu.bought_at
       );
-      if (!purchases.length) return null;
 
-      const todayMs = new Date(todayYYYYMMDD() + 'T00:00:00').getTime();
-      let highestStage = null;
-
+      let best = null;
       for (const pu of purchases) {
         const boughtMs = new Date(pu.bought_at + 'T00:00:00').getTime();
         if (Number.isNaN(boughtMs)) continue;
         const days = Math.floor((todayMs - boughtMs) / 86400000);
         if (days < 30) continue;
 
-        const evs = appState.review_events.filter(
-          (ev) => !ev.deleted_at && ev.purchase_id === pu.id
-        );
-        if (evs.some((ev) => ev.kind === 'skip')) continue;
-
+        const evs = prodEvs.filter((ev) => ev.purchase_id === pu.id);
         if (days >= 90 && !evs.some((ev) => ev.kind === 'checkin_90')) {
-          highestStage = 'checkin_90';
-        } else if (days >= 30 && !evs.some((ev) => ev.kind === 'checkin_30') && highestStage !== 'checkin_90') {
-          highestStage = 'checkin_30';
+          if (!best || best.stage !== 'checkin_90' || days > best.days) {
+            best = { stage: 'checkin_90', days, source: 'bought' };
+          }
+        } else if (days >= 30 && !evs.some((ev) => ev.kind === 'checkin_30')) {
+          if (!best || (best.stage !== 'checkin_90' && days > best.days)) {
+            best = { stage: 'checkin_30', days, source: 'bought' };
+          }
         }
       }
-      return highestStage;
+
+      // 若无带日期的购买记录，按录入满 30 天兜底进入待回访池
+      if (!best && !purchases.length && product.created_at) {
+        const createdMs = new Date(product.created_at.slice(0, 10) + 'T00:00:00').getTime();
+        if (!Number.isNaN(createdMs)) {
+          const days = Math.floor((todayMs - createdMs) / 86400000);
+          if (days >= 90 && !prodEvs.some((ev) => ev.kind === 'checkin_90')) {
+            best = { stage: 'checkin_90', days, source: 'created' };
+          } else if (days >= 30 && !prodEvs.some((ev) => ev.kind === 'checkin_30')) {
+            best = { stage: 'checkin_30', days, source: 'created' };
+          }
+        }
+      }
+      return best;
+    }
+
+    function getProductCoverImage(product) {
+      const imgs = getProductImages(product.id);
+      if (!imgs.length) return null;
+      if (product.cover_image_id) {
+        const found = imgs.find((i) => i.id === product.cover_image_id);
+        if (found) return found;
+      }
+      return imgs[0];
+    }
+
+    function getLatestReviewNote(productId) {
+      const ev = appState.review_events
+        .filter((e) => !e.deleted_at && e.product_id === productId && e.note && e.note.trim())
+        .sort((a, b) => ((b.at || b.created_at) > (a.at || a.created_at) ? 1 : -1))[0];
+      return ev ? ev.note.trim() : '';
     }
 
     function getProductImages(productId) {
@@ -1028,7 +1147,6 @@
         cfg.mode === 'custom_openai' && cfg.model
           ? `自定义接口 (${cfg.model})`
           : '内置 Gemini 3 Flash 多模态模型';
-      $('headerEngineBadge').textContent = `当前解析引擎：${label}`;
       $('captureEngineInfo').textContent = `当前解析引擎：${label} · 数据仅存当前浏览器 IndexedDB`;
       $('settingsEngineBadge').textContent = label;
     }
@@ -1172,6 +1290,29 @@
     // =========================================================================
     // 6. 主界面渲染
     // =========================================================================
+    function renderDueReminderBanner(activeProducts, dueMap) {
+      const banner = $('dueReminderBanner');
+      const dismissedDate = localStorage.getItem(DUE_DISMISSED_KEY);
+      const dueProducts = activeProducts.filter((p) => dueMap.has(p.id));
+
+      if (!dueProducts.length || dismissedDate === todayYYYYMMDD() || !['all', 'due'].includes(appState.filterVerdict) || appState.searchQuery.trim()) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      let target = dueProducts.find((p) => p.id === appState.activeDueReminderId);
+      if (!target) {
+        target = dueProducts[Math.floor(Math.random() * dueProducts.length)];
+        appState.activeDueReminderId = target.id;
+      }
+      const info = dueMap.get(target.id);
+      const dayLabel = info.source === 'bought' ? `已买 ${info.days} 天` : `已录入 ${info.days} 天`;
+      $('dueReminderMeta').textContent = `待回访 · ${dayLabel}`;
+      $('dueReminderTitle').textContent = `「${target.name}」顺手给个结论？`;
+      $('dueReminderNextBtn').classList.toggle('hidden', dueProducts.length <= 1);
+      banner.classList.remove('hidden');
+    }
+
     function renderApp() {
       const activeBrands = appState.brands.filter((b) => !b.deleted_at);
       const activeProducts = appState.products.filter((p) => !p.deleted_at);
@@ -1180,10 +1321,10 @@
       let dueTotal = 0;
       const dueMap = new Map();
       activeProducts.forEach((p) => {
-        const stage = getProductDueStage(p);
-        if (stage) {
+        const info = getProductDueInfo(p);
+        if (info) {
           dueTotal++;
-          dueMap.set(p.id, stage);
+          dueMap.set(p.id, info);
         }
       });
 
@@ -1199,7 +1340,7 @@
       const visibleBrands = activeBrands.filter((b) => usedBrandIds.has(b.id));
       const sel = $('brandSelect');
       const prevBrand = appState.filterBrandId;
-      sel.innerHTML = `<option value="all">所有品牌 (${visibleBrands.length})</option>`;
+      sel.innerHTML = `<option value="all">品牌 (${visibleBrands.length})</option>`;
       visibleBrands.forEach((b) => {
         const opt = document.createElement('option');
         opt.value = b.id;
@@ -1216,6 +1357,9 @@
       appState.filterBrandId = sel.value;
 
       $('brandDatalist').innerHTML = activeBrands.map((b) => `<option value="${escapeHtml(b.name)}"></option>`).join('');
+
+      // 顶部待回访轻提醒
+      renderDueReminderBanner(activeProducts, dueMap);
 
       const q = appState.searchQuery.trim().toLowerCase();
       const filtered = activeProducts.filter((p) => {
@@ -1237,6 +1381,9 @@
         }
         return true;
       }).sort((a, b) => (b.updated_at > a.updated_at ? 1 : -1));
+
+      // 记录当前列表顺序，供详情页左右滑动切换使用
+      appState.filteredProductIds = filtered.map((p) => p.id);
 
       const summaryBar = $('brandSummaryBar');
       if (appState.filterBrandId !== 'all' && appState.filterBrandId !== '__none__') {
@@ -1263,7 +1410,7 @@
         empty.classList.remove('hidden');
         $('emptyStateTitle').textContent = activeProducts.length
           ? '没有符合当前筛选条件的商品'
-          : '暂无商品记录，点击「记一笔」';
+          : '暂无商品记录，点击「记录」';
         return;
       }
       empty.classList.add('hidden');
@@ -1271,54 +1418,44 @@
       filtered.forEach((p) => {
         const brand = p.brand_id ? brandMap.get(p.brand_id) : null;
         const verdictMeta = VERDICT_META[p.verdict || 'null'] || VERDICT_META.null;
-        const dueStage = dueMap.get(p.id);
+        const dueInfo = dueMap.get(p.id);
         const purchases = appState.purchases
           .filter((pu) => !pu.deleted_at && pu.product_id === p.id)
           .sort((a, b) => ((b.bought_at || b.created_at) > (a.bought_at || a.created_at) ? 1 : -1));
 
         const latestPaid = purchases.find((pu) => pu.price !== null && pu.price !== undefined);
-        const attrsHtml = (p.attrs || []).slice(0, 4).map(
-          (a) => `<span class="px-2.5 py-0.5 rounded-full bg-canvas border border-borderSubtle text-[11px] text-zinc-600 dark:text-zinc-400">${escapeHtml(a.key)}: ${escapeHtml(a.value)}</span>`
-        ).join('');
+        const coverImg = getProductCoverImage(p);
+
+        // 第三行极简辅助信息：价格 + 关键参数（若无参数则取最新一条评价摘要）
+        const metaParts = [];
+        if (latestPaid) metaParts.push(`¥${latestPaid.price}`);
+        if (p.attrs && p.attrs.length) {
+          p.attrs.slice(0, 2).forEach((a) => {
+            metaParts.push(a.key === '标签' ? a.value : `${a.key}:${a.value}`);
+          });
+        } else {
+          const note = getLatestReviewNote(p.id);
+          if (note) metaParts.push(note);
+        }
+        const metaLine = metaParts.join(' · ');
 
         const card = document.createElement('article');
-        card.className = 'group rounded-2xl bg-card hover:bg-cardHover border border-borderSubtle p-4 flex flex-col justify-between transition cursor-pointer shadow-xs dark:shadow-none';
+        card.className = 'group rounded-2xl bg-card hover:bg-cardHover border border-borderSubtle p-4 flex items-center justify-between gap-3.5 transition cursor-pointer shadow-xs dark:shadow-none';
         card.innerHTML = `
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs text-zinc-500 dark:text-zinc-400 truncate">${escapeHtml(brand ? brand.name : '未标品牌')}</span>
-              <div class="flex items-center gap-2 shrink-0">
-                ${dueStage ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30">${dueStage === 'checkin_90' ? '90天待回访' : '30天待回访'}</span>` : ''}
-                <span class="text-xs font-medium ${verdictMeta.cls}">${verdictMeta.label}</span>
-                <button type="button" data-del-id="${p.id}" title="删除商品"
-                  class="del-card-btn p-1 -mr-1 rounded-md text-zinc-400 hover:text-red-600 hover:bg-red-50 dark:text-zinc-500 dark:hover:text-red-400 dark:hover:bg-red-950/40 transition cursor-pointer">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                  </svg>
-                </button>
-              </div>
+          <div class="min-w-0 flex-1 space-y-1">
+            <h3 class="text-[15px] font-semibold text-zinc-900 dark:text-zinc-100 leading-snug line-clamp-2">${escapeHtml(p.name)}</h3>
+            <div class="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 flex-wrap">
+              <span class="w-1.5 h-1.5 rounded-full shrink-0 ${verdictMeta.dot}"></span>
+              <span class="font-medium ${verdictMeta.cls}">${verdictMeta.label}</span>
+              ${brand ? `<span>·</span><span class="truncate max-w-[120px]">${escapeHtml(brand.name)}</span>` : ''}
+              ${dueInfo ? `<span class="px-1.5 py-0.2 rounded text-[10px] bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">待回访</span>` : ''}
             </div>
-            <h3 class="text-[15px] font-semibold text-zinc-900 dark:text-zinc-100 mt-1.5 leading-snug line-clamp-2">${escapeHtml(p.name)}</h3>
-            ${attrsHtml ? `<div class="flex flex-wrap gap-1.5 mt-3">${attrsHtml}</div>` : '<div class="h-4"></div>'}
+            ${metaLine ? `<p class="text-xs text-zinc-500 dark:text-zinc-400 truncate pt-0.5">${escapeHtml(metaLine)}</p>` : ''}
           </div>
-          <div class="mt-4 pt-3 border-t border-borderSubtle flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
-            <span>已买 ${purchases.length} 次</span>
-            <span>${latestPaid ? `最近实付 ¥${latestPaid.price}` : '暂无标价'}</span>
-          </div>
+          ${coverImg ? `<img src="${coverImg.dataUrl}" alt="${escapeHtml(p.name)}" class="w-16 h-16 rounded-xl object-cover shrink-0 border border-borderSubtle bg-canvas" />` : ''}
         `;
 
-        card.addEventListener('click', (e) => {
-          const delBtn = e.target.closest('.del-card-btn');
-          if (delBtn) {
-            e.stopPropagation();
-            showConfirm('删除商品', `确定要删除「${p.name}」吗？删除后将从列表移除，刷新也不会再出现。`).then((ok) => {
-              if (ok) softDeleteProduct(p.id);
-            });
-            return;
-          }
-          openDetailModal(p.id);
-        });
-
+        card.addEventListener('click', () => openDetailModal(p.id));
         grid.appendChild(card);
       });
     }
@@ -1326,12 +1463,50 @@
     // =========================================================================
     // 7. 详情弹窗、基础信息与购买记录编辑
     // =========================================================================
+    function getDetailNavList() {
+      const ids = appState.filteredProductIds;
+      if (ids && ids.length && ids.includes(appState.activeDetailProductId)) return ids;
+      return appState.products.filter((p) => !p.deleted_at).map((p) => p.id);
+    }
+
+    function updateDetailNavBar() {
+      const list = getDetailNavList();
+      const idx = list.indexOf(appState.activeDetailProductId);
+      const bar = $('detailNavBar');
+      if (list.length > 1 && idx !== -1) {
+        $('detailIndexIndicator').textContent = `${idx + 1} / ${list.length}`;
+        bar.classList.remove('hidden');
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    function stepDetailProduct(delta) {
+      const list = getDetailNavList();
+      if (list.length <= 1) return;
+      const curIdx = list.indexOf(appState.activeDetailProductId);
+      if (curIdx === -1) return;
+      const nextIdx = (curIdx + delta + list.length) % list.length;
+      const card = $('detailModalCard');
+      card.style.opacity = '0.6';
+      setTimeout(() => {
+        appState.activeDetailProductId = list[nextIdx];
+        appState.editingPurchaseId = null;
+        $('editProductForm').classList.add('hidden');
+        $('addPurchaseForm').classList.add('hidden');
+        renderDetailModal(appState.activeDetailProductId);
+        $('detailModalBody').scrollTop = 0;
+        card.style.opacity = '1';
+      }, 90);
+    }
+
     function openDetailModal(productId) {
       appState.activeDetailProductId = productId;
       appState.editingPurchaseId = null;
       $('editProductForm').classList.add('hidden');
       $('addPurchaseForm').classList.add('hidden');
       renderDetailModal(productId);
+      $('detailModalBody').scrollTop = 0;
       $('detailModal').classList.remove('hidden');
     }
 
@@ -1355,6 +1530,7 @@
       const catText = CATEGORY_LABELS[p.category] || '';
       const catFull = [catText, p.subcategory].filter(Boolean).join(' / ');
 
+      updateDetailNavBar();
       $('detailBrand').textContent = brand ? brand.name : '未标品牌';
       $('detailCategoryBadge').textContent = catFull ? `· ${catFull}` : '';
       $('detailVerdictBadge').textContent = vm.label;
@@ -1555,6 +1731,122 @@
       $('lightboxPrevBtn').classList.toggle('hidden', imgs.length <= 1);
       $('lightboxNextBtn').classList.toggle('hidden', imgs.length <= 1);
       $('lightboxDeleteBtn').classList.toggle('hidden', !appState.lightboxCanDelete);
+    }
+
+    // =========================================================================
+    // 7.5 今天吃啥（硬过滤 + 冷却加权随机）
+    // =========================================================================
+    function getFoodCandidates(onlyRebuy) {
+      return appState.products.filter((p) => {
+        if (p.deleted_at || p.category !== 'food') return false;
+        if (p.verdict === 'avoid' || p.verdict === 'retired') return false;
+        if (onlyRebuy && p.verdict !== 'rebuy') return false;
+        return true;
+      });
+    }
+
+    function getDaysSinceLastPurchase(productId) {
+      const purchases = appState.purchases
+        .filter((pu) => !pu.deleted_at && pu.product_id === productId && pu.bought_at)
+        .sort((a, b) => (b.bought_at > a.bought_at ? 1 : -1));
+      if (!purchases.length) return null;
+      const todayMs = new Date(todayYYYYMMDD() + 'T00:00:00').getTime();
+      const boughtMs = new Date(purchases[0].bought_at + 'T00:00:00').getTime();
+      if (Number.isNaN(boughtMs)) return null;
+      return Math.max(0, Math.floor((todayMs - boughtMs) / 86400000));
+    }
+
+    function pickWeightedFood(excludeId) {
+      let pool = getFoodCandidates(appState.foodOnlyRebuy);
+      if (!pool.length) return null;
+      if (pool.length > 1 && excludeId) {
+        pool = pool.filter((p) => p.id !== excludeId);
+      }
+
+      const weighted = pool.map((p) => {
+        let w = p.verdict === 'rebuy' ? 3 : (p.verdict === 'meh' ? 1 : 2);
+        const days = getDaysSinceLastPurchase(p.id);
+        if (days !== null) {
+          if (days < 7) w *= 0.3;
+          else if (days >= 30) w *= 1.8;
+        }
+        return { item: p, weight: w };
+      });
+
+      const total = weighted.reduce((sum, x) => sum + x.weight, 0);
+      let r = Math.random() * total;
+      for (const entry of weighted) {
+        r -= entry.weight;
+        if (r <= 0) return entry.item;
+      }
+      return weighted[weighted.length - 1].item;
+    }
+
+    function updateFoodToggleUI() {
+      const btn = $('foodOnlyRebuyBtn');
+      const dot = $('foodOnlyRebuyDot');
+      if (appState.foodOnlyRebuy) {
+        btn.className = 'px-2.5 py-1 rounded-full text-xs font-medium border transition cursor-pointer inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+      } else {
+        btn.className = 'px-2.5 py-1 rounded-full text-xs font-medium border transition cursor-pointer inline-flex items-center gap-1.5 bg-canvas text-zinc-500 border-borderSubtle dark:text-zinc-400';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-zinc-400';
+      }
+    }
+
+    function renderFoodPicker(reroll = true) {
+      updateFoodToggleUI();
+      const picked = reroll
+        ? pickWeightedFood(appState.activeFoodProductId)
+        : appState.products.find((p) => p.id === appState.activeFoodProductId && !p.deleted_at) || pickWeightedFood(null);
+
+      if (!picked) {
+        appState.activeFoodProductId = null;
+        $('foodResultView').classList.add('hidden');
+        $('foodEmptyView').classList.remove('hidden');
+        const allFoods = getFoodCandidates(false);
+        if (appState.foodOnlyRebuy && allFoods.length) {
+          $('foodEmptyText').textContent = '还没有标记为「明确回购」的食品';
+          $('foodEmptyHint').textContent = '点右上角关闭「只看回购」即可从全部食品中抽取。';
+        } else {
+          $('foodEmptyText').textContent = '食品库里还没有可抽取的商品';
+          $('foodEmptyHint').textContent = '录入食品饮料（非避坑）后，就能在这里随机抽签决定今天吃啥。';
+        }
+        return;
+      }
+
+      appState.activeFoodProductId = picked.id;
+      $('foodEmptyView').classList.add('hidden');
+      $('foodResultView').classList.remove('hidden');
+
+      const cover = getProductCoverImage(picked);
+      if (cover) {
+        $('foodPhotoImg').src = cover.dataUrl;
+        $('foodPhotoWrap').classList.remove('hidden');
+      } else {
+        $('foodPhotoImg').src = '';
+        $('foodPhotoWrap').classList.add('hidden');
+      }
+
+      const brand = picked.brand_id ? appState.brands.find((b) => b.id === picked.brand_id && !b.deleted_at) : null;
+      const vm = VERDICT_META[picked.verdict || 'null'] || VERDICT_META.null;
+      const days = getDaysSinceLastPurchase(picked.id);
+
+      $('foodItemName').textContent = picked.name;
+      const metaHtml = [
+        `<span class="inline-flex items-center gap-1 font-medium ${vm.cls}"><span class="w-1.5 h-1.5 rounded-full ${vm.dot}"></span>${vm.label}</span>`,
+        brand ? `<span>· ${escapeHtml(brand.name)}</span>` : '',
+        days !== null ? `<span>· 上次买 ${days === 0 ? '今天' : `${days} 天前`}</span>` : '',
+      ].filter(Boolean).join(' ');
+      $('foodItemMeta').innerHTML = metaHtml;
+
+      const quote = getLatestReviewNote(picked.id);
+      if (quote) {
+        $('foodItemQuote').textContent = `“${quote}”`;
+        $('foodItemQuote').classList.remove('hidden');
+      } else {
+        $('foodItemQuote').classList.add('hidden');
+      }
     }
 
     // =========================================================================
@@ -1765,7 +2057,6 @@
         $('settingsModal').classList.add('hidden');
         showToast('已清空全部本地数据');
       };
-      $('headerClearAllBtn').onclick = handleClearAll;
       $('settingsClearAllBtn').onclick = handleClearAll;
 
       $('searchInput').addEventListener('input', (e) => {
@@ -1782,11 +2073,124 @@
           document.querySelectorAll('.filter-pill').forEach((b) => {
             const active = b === btn;
             b.className = active
-              ? 'filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap bg-zinc-900 text-white dark:bg-zinc-800 dark:text-white inline-flex items-center gap-1.5'
-              : 'filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200 inline-flex items-center gap-1.5';
+              ? 'filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 inline-flex items-center gap-1.5'
+              : 'filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap bg-card border border-borderSubtle text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white inline-flex items-center gap-1.5';
           });
           renderApp();
         });
+      });
+
+      // Step 1: 今天吃啥弹窗事件
+      const openFoodPicker = () => {
+        renderFoodPicker(true);
+        $('foodPickerModal').classList.remove('hidden');
+      };
+      $('openFoodBtn').onclick = openFoodPicker;
+      $('fabFoodBtn').onclick = openFoodPicker;
+      $('closeFoodModalBtn').onclick = () => $('foodPickerModal').classList.add('hidden');
+      $('foodPickerModal').addEventListener('click', (e) => {
+        if (e.target === $('foodPickerModal')) $('foodPickerModal').classList.add('hidden');
+      });
+      $('foodOnlyRebuyBtn').onclick = () => {
+        appState.foodOnlyRebuy = !appState.foodOnlyRebuy;
+        renderFoodPicker(true);
+      };
+      $('foodRerollBtn').onclick = () => renderFoodPicker(true);
+      $('foodChooseBtn').onclick = () => {
+        const p = appState.products.find((x) => x.id === appState.activeFoodProductId);
+        $('foodPickerModal').classList.add('hidden');
+        if (p) showToast(`决定好了：就吃「${p.name}」`);
+      };
+      const jumpFoodToDetail = () => {
+        if (!appState.activeFoodProductId) return;
+        const pid = appState.activeFoodProductId;
+        $('foodPickerModal').classList.add('hidden');
+        openDetailModal(pid);
+      };
+      $('foodItemName').onclick = jumpFoodToDetail;
+      $('foodPhotoImg').onclick = jumpFoodToDetail;
+
+      // Step 5: 待回访顶部轻提醒事件
+      $('dueReminderDismissBtn').onclick = () => {
+        localStorage.setItem(DUE_DISMISSED_KEY, todayYYYYMMDD());
+        $('dueReminderBanner').classList.add('hidden');
+        showToast('今天不再提示，随时可在「待回访」中查看');
+      };
+      $('dueReminderNextBtn').onclick = () => {
+        const dueProducts = appState.products.filter((p) => !p.deleted_at && getProductDueInfo(p));
+        if (dueProducts.length <= 1) return;
+        const others = dueProducts.filter((p) => p.id !== appState.activeDueReminderId);
+        appState.activeDueReminderId = others[Math.floor(Math.random() * others.length)].id;
+        renderApp();
+      };
+      $('dueReminderDetailBtn').onclick = () => {
+        if (appState.activeDueReminderId) openDetailModal(appState.activeDueReminderId);
+      };
+      document.querySelectorAll('.quick-verdict-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const pid = appState.activeDueReminderId;
+          const p = appState.products.find((x) => x.id === pid && !x.deleted_at);
+          if (!p) return;
+          const verdict = btn.dataset.quickVerdict;
+          const info = getProductDueInfo(p);
+          const ts = nowISO();
+          const latestPu = appState.purchases
+            .filter((pu) => !pu.deleted_at && pu.product_id === pid)
+            .sort((a, b) => ((b.bought_at || b.created_at) > (a.bought_at || a.created_at) ? 1 : -1))[0];
+
+          await Repo.put('review_events', {
+            id: uuid(),
+            product_id: pid,
+            purchase_id: latestPu ? latestPu.id : null,
+            kind: info ? info.stage : 'note',
+            verdict,
+            note: '',
+            at: ts,
+            created_at: ts,
+            updated_at: ts,
+            deleted_at: null,
+          });
+          appState.activeDueReminderId = null;
+          await loadAllData();
+          await syncProductVerdict(pid);
+          await loadAllData();
+          renderApp();
+          const vm = VERDICT_META[verdict] || VERDICT_META.null;
+          showToast(`已评价「${p.name}」：${vm.label}`);
+        });
+      });
+
+      // Step 3: 详情页左右滑动 & 按钮/键盘切换商品
+      $('detailPrevBtn').onclick = () => stepDetailProduct(-1);
+      $('detailNextBtn').onclick = () => stepDetailProduct(1);
+      let swipeStartX = 0;
+      let swipeStartY = 0;
+      let swipeTracking = false;
+      $('detailModalCard').addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        const tag = (e.target.tagName || '').toLowerCase();
+        if (['input', 'textarea', 'select'].includes(tag)) return;
+        if (!$('editProductForm').classList.contains('hidden') || appState.editingPurchaseId) return;
+        swipeStartX = e.touches[0].clientX;
+        swipeStartY = e.touches[0].clientY;
+        swipeTracking = true;
+      }, { passive: true });
+      $('detailModalCard').addEventListener('touchend', (e) => {
+        if (!swipeTracking || !e.changedTouches.length) return;
+        swipeTracking = false;
+        const dx = e.changedTouches[0].clientX - swipeStartX;
+        const dy = e.changedTouches[0].clientY - swipeStartY;
+        if (Math.abs(dx) >= 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          stepDetailProduct(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+      document.addEventListener('keydown', (e) => {
+        if ($('detailModal').classList.contains('hidden')) return;
+        if (!$('imageLightboxModal').classList.contains('hidden')) return;
+        const tag = (document.activeElement?.tagName || '').toLowerCase();
+        if (['input', 'textarea', 'select'].includes(tag)) return;
+        if (e.key === 'ArrowLeft') stepDetailProduct(-1);
+        else if (e.key === 'ArrowRight') stepDetailProduct(1);
       });
 
       // 选图与清空
