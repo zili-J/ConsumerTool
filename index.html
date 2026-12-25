@@ -81,6 +81,24 @@
         padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
       }
     }
+    /* 二级详情页统一固定比例：宽 88%（左右各 6%）、高 78%、顶部留白 8%、底部留白 14%、圆角 24px */
+    .detail-modal-backdrop {
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: max(8vh, calc(env(safe-area-inset-top) + 12px));
+      padding-top: max(8dvh, calc(env(safe-area-inset-top) + 12px));
+      padding-left: 6vw;
+      padding-right: 6vw;
+      padding-bottom: max(14vh, env(safe-area-inset-bottom));
+      padding-bottom: max(14dvh, env(safe-area-inset-bottom));
+    }
+    .detail-modal-card {
+      width: 100%;
+      max-width: 560px;
+      height: 78vh;
+      height: 78dvh;
+      border-radius: 24px;
+    }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
     ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 9999px; }
@@ -325,10 +343,10 @@
   </div>
 
   <!-- ==================== 商品详情浮窗（子页面卡片，支持左右滑动切换） ==================== -->
-  <div id="detailModal" class="hidden fixed inset-0 z-40 bg-black/45 dark:bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6">
-    <div id="detailModalCard" class="w-full max-w-lg sm:max-w-xl max-h-[82vh] bg-card border border-borderSubtle rounded-2xl flex flex-col overflow-hidden shadow-2xl transition-opacity duration-150">
+  <div id="detailModal" class="detail-modal-backdrop hidden fixed inset-0 z-40 bg-black/45 dark:bg-black/75 backdrop-blur-sm flex">
+    <div id="detailModalCard" class="detail-modal-card bg-card border border-borderSubtle flex flex-col overflow-hidden shadow-2xl transition-opacity duration-150">
       <!-- 顶部序号与左右切换条 -->
-      <div id="detailNavBar" class="hidden px-4 pt-2.5 pb-1 flex items-center justify-between text-[11px] text-zinc-400 dark:text-zinc-500 border-b border-borderSubtle/50">
+      <div id="detailNavBar" class="hidden shrink-0 px-4 pt-2.5 pb-1 flex items-center justify-between text-[11px] text-zinc-400 dark:text-zinc-500 border-b border-borderSubtle/50">
         <button id="detailPrevBtn" type="button" class="inline-flex items-center gap-0.5 hover:text-zinc-900 dark:hover:text-zinc-200 cursor-pointer py-0.5">
           <span>‹ 上一件</span>
         </button>
@@ -339,7 +357,7 @@
       </div>
 
       <!-- 极简头部：仅保留标题、单行状态元信息、编辑与关闭 -->
-      <div class="px-5 pt-4 pb-3 border-b border-borderSubtle/70 flex items-start justify-between gap-3">
+      <div class="shrink-0 px-5 pt-4 pb-3 border-b border-borderSubtle/70 flex items-start justify-between gap-3">
         <div class="min-w-0">
           <h2 id="detailName" class="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100 leading-snug break-words"></h2>
           <div class="flex items-center gap-1.5 flex-wrap mt-1 text-xs text-zinc-500 dark:text-zinc-400">
@@ -361,7 +379,7 @@
         </div>
       </div>
 
-      <div id="detailModalBody" class="px-5 py-4 overflow-y-auto space-y-4 flex-1">
+      <div id="detailModalBody" class="px-5 py-4 overflow-y-auto overscroll-contain space-y-4 flex-1 min-h-0">
         <!-- 编辑商品基础信息表单（含收纳后的删除商品按钮） -->
         <div id="editProductForm" class="hidden p-3.5 rounded-xl bg-canvas border border-borderFocus space-y-3">
           <div class="text-xs font-semibold text-zinc-800 dark:text-zinc-200">修改商品信息</div>
