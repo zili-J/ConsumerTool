@@ -115,7 +115,6 @@
     html.dark .filter-pill[aria-pressed="true"] { background: #f4f4f5; }
     @media (max-width: 639px) {
       .filter-pill { padding: .45rem .6rem; font-size: .75rem; }
-      #verdictTabs { flex-basis: 100%; }
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
@@ -162,18 +161,18 @@
           class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-card border border-borderSubtle text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-borderFocus transition" />
       </div>
 
-      <div class="flex items-center flex-wrap gap-2">
-        <div id="verdictTabs" class="flex items-center gap-1.5 flex-wrap">
+      <div id="filterBar" class="flex items-center gap-1.5 min-w-0 overflow-x-auto whitespace-nowrap pb-0.5">
+        <div id="verdictTabs" class="flex items-center gap-1.5 shrink-0">
           <button type="button" data-filter="all" class="filter-pill" aria-pressed="true">全部</button>
           <button type="button" data-filter="due" class="filter-pill">待回访 <span id="dueCountBadge" class="hidden tabular-nums">0</span></button>
           <button type="button" data-filter="rebuy" class="filter-pill">回购</button>
           <button type="button" data-filter="avoid" class="filter-pill">避坑</button>
           <button type="button" data-filter="meh" class="filter-pill">平庸</button>
         </div>
-        <select id="categorySelect" aria-label="分类" class="max-w-[48%] px-3 py-1.5 rounded-full bg-card border border-borderSubtle text-xs sm:text-sm">
+        <select id="categorySelect" aria-label="分类" class="shrink-0 max-w-[12rem] px-2 py-1.5 rounded-full bg-card border border-borderSubtle text-xs sm:text-sm">
           <option value="all">分类</option>
         </select>
-        <select id="brandSelect" aria-label="品牌" class="max-w-[48%] px-3 py-1.5 rounded-full bg-card border border-borderSubtle text-xs sm:text-sm">
+        <select id="brandSelect" aria-label="品牌" class="shrink-0 max-w-[12rem] px-2 py-1.5 rounded-full bg-card border border-borderSubtle text-xs sm:text-sm">
           <option value="all">品牌</option>
         </select>
       </div>
