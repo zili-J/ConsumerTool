@@ -99,6 +99,21 @@
       height: 78dvh;
       border-radius: 24px;
     }
+    .filter-pill {
+      padding: .45rem .85rem;
+      border-radius: 999px;
+      font-size: .8rem;
+      font-weight: 500;
+      background: rgb(var(--bg-card-rgb));
+      border: 1px solid rgb(var(--border-subtle-rgb));
+    }
+    .filter-pill[aria-pressed="true"] {
+      color: rgb(var(--bg-card-rgb));
+      background: #18181b;
+      border-color: transparent;
+    }
+    html.dark .filter-pill[aria-pressed="true"] { background: #f4f4f5; }
+    #moreFiltersBtn[aria-expanded="true"] svg { transform: rotate(180deg); }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
     ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 9999px; }
@@ -110,13 +125,7 @@
   <!-- ==================== 顶部导航栏（极简单行） ==================== -->
   <header style="padding-top: env(safe-area-inset-top);" class="sticky top-0 z-30 border-b border-borderSubtle bg-canvas/90 backdrop-blur-md">
     <div class="max-w-[1360px] mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-lg bg-card border border-borderSubtle flex items-center justify-center text-emerald-600 dark:text-emerald-400 font-semibold text-sm shrink-0 shadow-xs">
-          库
-        </div>
-        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 truncate">消费决策库</h1>
-      </div>
-
+      <h1 class="text-base sm:text-lg font-semibold tracking-tight truncate">消费决策库</h1>
       <div class="flex items-center gap-2 shrink-0">
         <button id="openFoodBtn" type="button" title="今天吃啥"
           class="hidden sm:inline-flex px-3 py-1.5 rounded-full bg-card hover:bg-cardHover border border-borderSubtle text-zinc-700 dark:text-zinc-200 text-xs sm:text-sm font-medium transition cursor-pointer items-center gap-1.5">
@@ -126,10 +135,6 @@
         <button id="openCaptureBtn" type="button"
           class="hidden sm:inline-flex px-3.5 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-xs sm:text-sm font-medium transition cursor-pointer items-center gap-1">
           <span>+ 记录</span>
-        </button>
-        <button id="themeToggleBtn" type="button" title="切换外观主题（自动 / 浅色 / 深色）" aria-label="切换外观主题"
-          class="w-9 h-9 rounded-full bg-card hover:bg-cardHover border border-borderSubtle text-zinc-700 dark:text-zinc-200 transition cursor-pointer inline-flex items-center justify-center">
-          <span id="themeToggleIcon" class="text-sm leading-none">◐</span>
         </button>
         <button id="openSettingsBtn" type="button" title="备份与设置" aria-label="备份与设置"
           class="w-9 h-9 rounded-full bg-card hover:bg-cardHover border border-borderSubtle text-zinc-700 dark:text-zinc-200 transition cursor-pointer inline-flex items-center justify-center">
@@ -150,43 +155,36 @@
         <svg class="w-4 h-4 text-zinc-400 dark:text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
         </svg>
-        <input id="searchInput" type="text" placeholder="搜索商品名、品牌、分类或标签"
+        <input id="searchInput" type="search" aria-label="搜索消费记录" placeholder="搜商品、品牌、规格或评价"
           class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-card border border-borderSubtle text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-borderFocus transition" />
       </div>
 
-      <div class="flex items-center gap-2 overflow-x-auto pb-0.5 -mx-1 px-1">
-        <div id="verdictTabs" class="inline-flex items-center gap-1.5 shrink-0">
-          <button data-filter="all" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950">
-            全部
-          </button>
-          <button data-filter="due" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap bg-card border border-borderSubtle text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white inline-flex items-center gap-1.5">
-            <span>待回访</span>
-            <span id="dueCountBadge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-zinc-200/80 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">0</span>
-          </button>
-          <button data-filter="rebuy" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap bg-card border border-borderSubtle text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">
-            回购
-          </button>
-          <button data-filter="avoid" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap bg-card border border-borderSubtle text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">
-            避坑
-          </button>
-          <button data-filter="meh" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap bg-card border border-borderSubtle text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">
-            平庸
-          </button>
-        </div>
-
-        <select id="categorySelect"
-          class="px-3 py-1.5 rounded-full bg-card border border-borderSubtle text-xs sm:text-sm text-zinc-700 dark:text-zinc-200 focus:outline-none focus:border-borderFocus cursor-pointer shrink-0">
-          <option value="all">分类</option>
-        </select>
-
-        <select id="brandSelect"
-          class="px-3 py-1.5 rounded-full bg-card border border-borderSubtle text-xs sm:text-sm text-zinc-700 dark:text-zinc-200 focus:outline-none focus:border-borderFocus cursor-pointer shrink-0">
-          <option value="all">品牌</option>
-        </select>
+      <div id="verdictTabs" class="flex items-center gap-1.5">
+        <button type="button" data-filter="all" class="filter-pill" aria-pressed="true">全部</button>
+        <button type="button" data-filter="rebuy" class="filter-pill">回购</button>
+        <button type="button" data-filter="avoid" class="filter-pill">避坑</button>
+        <button id="moreFiltersBtn" type="button" aria-controls="moreFilters" aria-expanded="false"
+          class="ml-auto lg:ml-2 inline-flex items-center gap-1 px-2 py-2 text-xs sm:text-sm text-zinc-600 dark:text-zinc-300">
+          <span id="moreFiltersLabel">更多</span>
+          <svg class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 9l6 6 6-6"/>
+          </svg>
+        </button>
       </div>
     </section>
+    <section id="moreFilters" class="hidden grid grid-cols-2 sm:flex sm:flex-wrap gap-2 items-center mb-4">
+      <button type="button" data-filter="due" class="filter-pill">待回访 <span id="dueCountBadge" class="hidden tabular-nums">0</span></button>
+      <button type="button" data-filter="meh" class="filter-pill">平庸</button>
+      <select id="categorySelect" aria-label="分类" class="max-w-full px-3 py-2 rounded-full bg-card border border-borderSubtle text-xs sm:text-sm">
+        <option value="all">分类</option>
+      </select>
+      <select id="brandSelect" aria-label="品牌" class="max-w-full px-3 py-2 rounded-full bg-card border border-borderSubtle text-xs sm:text-sm">
+        <option value="all">品牌</option>
+      </select>
+      <button id="resetFiltersBtn" type="button" class="hidden col-span-2 px-2 py-2 text-xs sm:text-sm text-zinc-500">清除筛选</button>
+    </section>
 
-    <!-- 待回访非打扰轻提醒卡片（Step 5） -->
+    <!-- 只在待回访列表内展示快捷评价 -->
     <section id="dueReminderBanner" class="hidden mb-4 p-3.5 rounded-2xl bg-amber-50/75 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/40 space-y-2.5">
       <div class="flex items-center justify-between gap-2 text-xs">
         <div class="inline-flex items-center gap-1.5 text-amber-700 dark:text-amber-300 font-medium">
@@ -231,7 +229,7 @@
         </svg>
       </div>
       <p id="emptyStateTitle" class="text-sm sm:text-base font-medium text-zinc-800 dark:text-zinc-200">暂无商品记录，点击「记录」</p>
-      <p class="text-xs text-zinc-500 mt-1.5">直接语音口述或传小票截图，AI 自动整理成档案并仅存于本地浏览器。</p>
+      <p id="emptyStateHint" class="text-xs text-zinc-500 mt-1.5">语音口述或上传小票，让 AI 整理成记录。</p>
       <button id="emptyCaptureBtn" type="button"
         class="mt-5 px-4 py-2 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-xs sm:text-sm font-medium transition cursor-pointer">
         + 记录第一件商品
@@ -272,7 +270,7 @@
       <div class="px-5 py-4 border-b border-borderSubtle flex items-center justify-between gap-2">
         <div>
           <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">记录</h2>
-          <p id="captureEngineInfo" class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">当前解析引擎：内置 Gemini 3 Flash 多模态模型 · 数据仅存本地 IndexedDB</p>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">AI 识别会将图文和品牌列表发送给所选服务。</p>
         </div>
         <button id="closeCaptureBtn" type="button" class="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800 cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -335,12 +333,6 @@
             </div>
           </div>
           <div id="draftItemsContainer" class="space-y-3"></div>
-
-          <!-- 原始 JSON 调试展开框 -->
-          <details id="rawJsonDetails" class="rounded-xl bg-canvas border border-borderSubtle p-3">
-            <summary class="text-xs text-zinc-500 dark:text-zinc-400 cursor-pointer select-none hover:text-zinc-900 dark:hover:text-zinc-200">查看模型原始返回 JSON</summary>
-            <pre id="rawModelJsonBox" class="mt-2 text-[11px] font-mono text-zinc-700 dark:text-zinc-300 whitespace-pre-wrap break-all max-h-56 overflow-y-auto"></pre>
-          </details>
 
           <div class="flex justify-end gap-2 pt-1">
             <button id="discardDraftBtn" type="button" class="px-3.5 py-2 rounded-lg bg-canvas border border-borderSubtle text-xs sm:text-sm text-zinc-600 hover:text-zinc-900 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:text-white cursor-pointer">
@@ -599,20 +591,28 @@
       </div>
 
       <div class="p-5 overflow-y-auto space-y-5 flex-1 text-sm">
+        <label class="flex items-center justify-between gap-3">
+          <span>外观</span>
+          <select id="themeSelect" class="px-3 py-2 rounded-lg bg-canvas border border-borderSubtle text-sm">
+            <option value="system">跟随系统</option>
+            <option value="light">浅色</option>
+            <option value="dark">深色</option>
+          </select>
+        </label>
         <div class="p-4 rounded-xl bg-canvas border border-borderSubtle space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold text-zinc-800 dark:text-zinc-200">本地存储状态</span>
             <span id="persistStatusText" class="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">检测中...</span>
           </div>
-          <p class="text-xs text-zinc-500 dark:text-zinc-400">数据库：<span class="font-mono text-zinc-700 dark:text-zinc-300">IndexedDB (consumer_db_v1)</span> · 仅存于当前浏览器本地。</p>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400">记录只保存在当前浏览器，请定期备份。</p>
           <p id="lastBackupText" class="text-xs text-amber-600 dark:text-amber-400">尚未进行过备份</p>
         </div>
 
         <div class="p-4 rounded-xl bg-canvas border border-borderSubtle space-y-3">
-          <div class="text-xs font-semibold text-zinc-800 dark:text-zinc-200">全量备份与合并恢复（JSON 备份包）</div>
+          <div class="text-xs font-semibold text-zinc-800 dark:text-zinc-200">备份与合并恢复</div>
           <label class="inline-flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 cursor-pointer">
             <input id="includePrivateImages" type="checkbox" class="rounded border-zinc-400 dark:border-zinc-600 bg-card dark:bg-zinc-900" />
-            <span>导出时包含私有标记图（普通商品图默认随备份导出，API Key 永不导出）</span>
+            <span>包含私密图片（订单截图和小票默认不导出）</span>
           </label>
           <div class="flex flex-wrap gap-2">
             <button id="prepareBackupBtn" type="button" class="px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-xs font-medium cursor-pointer">
@@ -669,7 +669,7 @@
         <div class="p-4 rounded-xl bg-red-50/70 border border-red-200 dark:bg-red-950/20 dark:border-red-900/40 flex flex-wrap items-center justify-between gap-3">
           <div>
             <div class="text-xs font-semibold text-red-600 dark:text-red-400">危险操作：清空全部数据</div>
-            <div class="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5">彻底抹除本地 IndexedDB 中的所有商品、品牌、购买与评价记录。</div>
+            <div class="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5">删除当前浏览器中的所有记录和图片。</div>
           </div>
           <button id="settingsClearAllBtn" type="button" class="px-3.5 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-medium cursor-pointer">
             清空全部数据
@@ -684,6 +684,10 @@
     <div class="w-full max-w-4xl flex items-center justify-between text-zinc-200 pb-3">
       <span id="lightboxCounter" class="text-xs font-mono text-zinc-400"></span>
       <div class="flex items-center gap-2">
+        <select id="lightboxPrivacy" aria-label="图片用途" class="hidden bg-zinc-900 text-zinc-100 rounded-lg px-2 py-1.5 text-xs">
+          <option value="private">私密图 · 默认不备份</option>
+          <option value="photo">商品图 · 随备份导出</option>
+        </select>
         <button id="lightboxDeleteBtn" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/80 border border-red-800/60 text-red-300 text-xs font-medium cursor-pointer">
           删除图片
         </button>
@@ -737,11 +741,7 @@
     const THEME_STORAGE_KEY = 'consumer_db_theme_v1';
     const DUE_DISMISSED_KEY = 'consumer_db_due_dismissed_date_v1';
 
-    const THEME_META = {
-      system: { label: '自动', icon: '◐', next: 'light', toast: '外观已切换为：浅色' },
-      light:  { label: '浅色', icon: '☀', next: 'dark',  toast: '外观已切换为：深色' },
-      dark:   { label: '深色', icon: '☾', next: 'system', toast: '外观已切换为：跟随系统' },
-    };
+    const THEME_MODES = ['system', 'light', 'dark'];
 
     const VERDICT_META = {
       rebuy:   { label: '明确回购', cls: 'text-emerald-600 dark:text-emerald-400', dot: 'bg-emerald-500' },
@@ -763,19 +763,13 @@
     };
 
     const CATEGORY_KEYWORDS = [
-      ['food', [
-        '鸡', '牛', '猪', '羊', '鱼', '虾', '蟹', '肉', '蛋', '奶', '牛奶', '酸奶', '芝士', '奶酪', '黄油',
-        '面包', '吐司', '蛋糕', '饼干', '零食', '坚果', '核桃', '巴旦木', '薯片', '巧克力', '糖', '果干', '水果',
-        '苹果', '香蕉', '橙', '莓', '咖啡', '茶', '奶茶', '可乐', '汽水', '果汁', '矿泉水', '苏打水', '酒', '啤酒', '红酒', '白酒', '威士忌',
-        '酱油', '醋', '蚝油', '料酒', '盐', '食用油', '橄榄油', '调料', '辣椒酱', '米', '面', '面条', '粉', '饺子', '馄饨', '包子', '意面', '麦片', '燕麦', '速食', '泡面', '火锅', '烤肠', '火腿', '沙拉', '豆浆', '冰淇淋', '雪糕', '山姆', '饮品', '食品', '零食'
-      ]],
       ['apparel', [
         't恤', 't-shirt', '短袖', '长袖', '卫衣', '帽衫', '毛衣', '针织', '衬衫', '衬衣', '外套', '夹克', '风衣', '大衣', '羽绒服', '棉服', '冲锋衣', '摇粒绒', '抓绒', '马甲', '西装',
         '裤', '牛仔裤', '休闲裤', '运动裤', '短裤', '裙', '连衣裙', '半身裙', '内衣', '内裤', '文胸', '保暖内衣', '打底', '秋衣', '睡衣', '家居服', '袜', '围巾', '帽子', '手套', 'airism', '优衣库', '服饰', '衣服'
       ]],
       ['shoes_bags', [
         '鞋', '运动鞋', '跑鞋', '板鞋', '皮鞋', '靴', '拖鞋', '凉鞋', '帆布鞋', '乐福鞋',
-        '包', '背包', '双肩包', '单肩包', '斜挎包', '手提包', '托特包', '钱包', '卡包', '行李箱', '拉杆箱', '登机箱', '皮带', '腰带'
+        '背包', '双肩包', '单肩包', '斜挎包', '手提包', '托特包', '钱包', '卡包', '行李箱', '拉杆箱', '登机箱', '皮带', '腰带'
       ]],
       ['personal_care', [
         '洗发', '护发', '沐浴', '洗面奶', '洁面', '卸妆', '爽肤水', '化妆水', '精华', '乳液', '面霜', '眼霜', '防晒', '面膜', '护手霜', '身体乳', '润唇膏', '口红', '粉底', '气垫', '眉笔', '香水', '止汗',
@@ -785,24 +779,36 @@
         '手机', 'iphone', 'ipad', '平板', '电脑', '笔记本', 'macbook', '显示器', '屏幕', '键盘', '鼠标', '耳机', 'airpods', '音箱', '音响', '相机', '镜头', '手表', '手环', '充电器', '充电宝', '数据线', '排插', '插线板', '路由器', '硬盘', 'u盘', '内存', '显卡', '主机', '掌机', 'switch', '游戏机', '数码', '电子'
       ]],
       ['home', [
-        '锅', '平底锅', '炒锅', '电饭煲', '空气炸锅', '微波炉', '烤箱', '咖啡机', '榨汁机', '破壁机', '烧水壶', '保温杯', '水杯', '马克杯', '碗', '盘', '筷', '勺', '刀', '砧板', '保鲜盒',
+        '锅', '平底锅', '炒锅', '电饭煲', '空气炸锅', '微波炉', '烤箱', '咖啡机', '面包机', '榨汁机', '破壁机', '烧水壶', '保温杯', '水杯', '马克杯', '碗', '盘', '筷', '勺', '刀', '砧板', '保鲜盒',
         '床单', '被套', '四件套', '枕头', '被子', '毛毯', '毛巾', '浴巾', '地毯', '窗帘', '台灯', '吸顶灯', '椅', '桌', '柜', '架', '收纳箱', '衣架', '吹风机', '洗衣机', '吸尘器', '扫地机', '加湿器', '净化器', '风扇', '取暖器', '家居'
       ]],
       ['household', [
         '纸巾', '抽纸', '卷纸', '湿巾', '厨房纸', '垃圾袋', '保鲜膜', '保鲜袋', '洗衣液', '洗衣凝珠', '柔顺剂', '洗洁精', '洗手液', '消毒液', '84', '酒精', '洁厕', '除霉', '除螨', '清洁剂', '海绵', '抹布', '拖把', '扫把', '香薰', '线香', '檀香', '沉香', '驱蚊', '电池', '胶带', '日用'
       ]],
+      ['food', [
+        '鸡蛋', '鸭蛋', '牛肉', '猪肉', '羊肉', '鸡肉', '鱼肉', '虾仁', '海鲜', '鸡腿', '鸡翅', '牛排', '烤鱼', '烤肉', '烤鸡', '烧烤', '餐厅', '小馆', '外卖', '正餐', '早餐', '拉面', '炒面', '牛肉面', '米线', '盖饭', '米饭', '炒饭', '馒头', '煎饼', '馅饼', '蛋挞', '烤鸭', '汉堡', '披萨', '便当', '拿铁', '美式咖啡', '茶叶',
+        '牛奶', '酸奶', '鲜奶', '奶粉', '芝士', '奶酪', '黄油', '面包', '吐司', '蛋糕', '饼干', '零食', '坚果', '核桃', '巴旦木', '薯片', '巧克力', '糖果', '果干', '水果',
+        '苹果', '香蕉', '橙子', '草莓', '蓝莓', '咖啡', '红茶', '绿茶', '奶茶', '可乐', '汽水', '果汁', '矿泉水', '苏打水', '啤酒', '红酒', '白酒', '威士忌',
+        '酱油', '米醋', '蚝油', '料酒', '食盐', '食用油', '橄榄油', '调料', '辣椒酱', '大米', '面条', '面粉', '米粉', '饺子', '馄饨', '包子', '意面', '麦片', '燕麦', '速食', '泡面', '火锅', '烤肠', '火腿', '沙拉', '豆浆', '冰淇淋', '雪糕', '饮品', '食品'
+      ]],
     ];
 
     function inferCategory(name, brandName = '', subcategory = '', attrs = []) {
-      const text = [
-        name || '',
-        brandName || '',
-        subcategory || '',
-        ...(Array.isArray(attrs) ? attrs.map((a) => `${a.key || ''} ${a.value || ''}`) : []),
-      ].join(' ').toLowerCase();
-      if (!text.trim()) return 'other';
-      for (const [cat, keywords] of CATEGORY_KEYWORDS) {
-        if (keywords.some((kw) => text.includes(kw))) return cat;
+      // 商品名称优先，长词优先于局部命中（咖啡机、洗面奶、面包）。
+      const values = Array.isArray(attrs) ? attrs.map((a) => a.value).join(' ') : '';
+      for (const field of [name, subcategory, values, brandName]) {
+        const text = String(field || '').trim().toLowerCase();
+        if (!text) continue;
+        let best = '', category = 'other';
+        for (const [cat, keywords] of CATEGORY_KEYWORDS) {
+          for (const kw of keywords) {
+            if (kw.length > best.length && text.includes(kw)) {
+              best = kw;
+              category = cat;
+            }
+          }
+        }
+        if (best) return category;
       }
       return 'other';
     }
@@ -940,6 +946,8 @@
       products: [],
       purchases: [],
       review_events: [],
+      purchasesByProduct: new Map(),
+      reviewsByProduct: new Map(),
       images: [],
       filterVerdict: 'all',
       filterCategory: 'all',
@@ -957,7 +965,6 @@
       lightboxCanDelete: false,
       aiImages: [],
       pendingDraftItems: [],
-      pendingRawJsonText: '',
       preparedBackupFile: null,
       engineConfig: loadEngineConfig(),
       themeMode: loadThemeMode(),
@@ -973,28 +980,18 @@
     function loadThemeMode() {
       try {
         const m = localStorage.getItem(THEME_STORAGE_KEY);
-        if (m && THEME_META[m]) return m;
+        if (THEME_MODES.includes(m)) return m;
       } catch {}
       return 'system';
     }
 
     function applyTheme(mode) {
-      appState.themeMode = THEME_META[mode] ? mode : 'system';
+      appState.themeMode = THEME_MODES.includes(mode) ? mode : 'system';
       const isDark = appState.themeMode === 'dark' || (appState.themeMode === 'system' && systemDarkMql.matches);
       document.documentElement.classList.toggle('dark', isDark);
       const tcMeta = $('themeColorMeta');
       if (tcMeta) tcMeta.setAttribute('content', isDark ? '#0b0b0d' : '#f6f7f9');
-      const meta = THEME_META[appState.themeMode];
-      if ($('themeToggleIcon')) $('themeToggleIcon').textContent = meta.icon;
-      if ($('themeToggleBtn')) $('themeToggleBtn').title = `外观：${meta.label}（点击切换）`;
-    }
-
-    function cycleThemeMode() {
-      const cur = THEME_META[appState.themeMode] || THEME_META.system;
-      const next = cur.next;
-      try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch {}
-      applyTheme(next);
-      showToast(cur.toast);
+      $('themeSelect').value = appState.themeMode;
     }
 
     if (systemDarkMql.addEventListener) {
@@ -1117,6 +1114,35 @@
       },
     };
 
+    // 一次分组排序，供卡片、搜索、回访和复购提示共用。
+    function groupByProduct(rows) {
+      const groups = new Map();
+      for (const row of rows) {
+        if (row.deleted_at) continue;
+        if (!groups.has(row.product_id)) groups.set(row.product_id, []);
+        groups.get(row.product_id).push(row);
+      }
+      for (const group of groups.values()) group.sort(byNewest);
+      return groups;
+    }
+
+    const purchasesFor = (id) => appState.purchasesByProduct.get(id) || [];
+    const reviewsFor = (id) => appState.reviewsByProduct.get(id) || [];
+
+    function byNewest(a, b) {
+      const dateA = a.at || a.bought_at || (a.created_at || '').slice(0, 10);
+      const dateB = b.at || b.bought_at || (b.created_at || '').slice(0, 10);
+      return dateB.localeCompare(dateA) ||
+        (b.created_at || '').localeCompare(a.created_at || '') || b.id.localeCompare(a.id);
+    }
+
+    function lastPriceLabel(purchase) {
+      if (purchase.price == null) return '上次未记价';
+      const quantity = Number(purchase.quantity) || 1;
+      if (quantity === 1) return `上次 ¥${purchase.price}`;
+      return `上次 ¥${Number((purchase.price / quantity).toFixed(2))}/件 × ${quantity}`;
+    }
+
     async function loadAllData() {
       const [brands, products, purchases, review_events, images] = await Promise.all(
         STORES.map((s) => Repo.getAll(s))
@@ -1125,21 +1151,17 @@
       appState.products = products;
       appState.purchases = purchases;
       appState.review_events = review_events;
-      appState.images = images;
+      // 老版本订单截图可能标了 is_private: false，按图片用途兜底。
+      appState.images = images.map((img) => isPrivateImage(img) ? { ...img, is_private: true } : img);
+      appState.purchasesByProduct = groupByProduct(purchases);
+      appState.reviewsByProduct = groupByProduct(review_events);
     }
 
     // =========================================================================
     // 4. 业务规则计算
     // =========================================================================
     function computeProductVerdict(productId) {
-      const events = appState.review_events
-        .filter((ev) => !ev.deleted_at && ev.product_id === productId && ev.verdict)
-        .sort((a, b) => {
-          if (a.at !== b.at) return a.at > b.at ? -1 : 1;
-          if (a.created_at !== b.created_at) return a.created_at > b.created_at ? -1 : 1;
-          return a.id > b.id ? -1 : 1;
-        });
-      return events.length ? events[0].verdict : null;
+      return reviewsFor(productId).find((ev) => ev.verdict)?.verdict || null;
     }
 
     async function syncProductVerdict(productId) {
@@ -1155,72 +1177,48 @@
 
     function getProductDueInfo(product) {
       if (product.deleted_at || product.verdict) return null;
-      const prodEvs = appState.review_events.filter(
-        (ev) => !ev.deleted_at && ev.product_id === product.id
-      );
-      if (prodEvs.some((ev) => ev.kind === 'skip')) return null;
-
-      const todayMs = new Date(todayYYYYMMDD() + 'T00:00:00').getTime();
-      const purchases = appState.purchases.filter(
-        (pu) => !pu.deleted_at && pu.product_id === product.id && pu.bought_at
-      );
-
+      const events = reviewsFor(product.id);
+      const todayMs = Date.parse(todayYYYYMMDD());
+      const dated = purchasesFor(product.id).filter((pu) => pu.bought_at);
+      // 没有购买日期时沿用录入时间兜底，此时历史回访也可能关联到一笔无日期购买。
+      const candidates = dated.length ? dated : [{ id: null, bought_at: product.created_at?.slice(0, 10) }];
       let best = null;
-      for (const pu of purchases) {
-        const boughtMs = new Date(pu.bought_at + 'T00:00:00').getTime();
-        if (Number.isNaN(boughtMs)) continue;
-        const days = Math.floor((todayMs - boughtMs) / 86400000);
-        if (days < 30) continue;
-
-        const evs = prodEvs.filter((ev) => ev.purchase_id === pu.id);
-        if (days >= 90 && !evs.some((ev) => ev.kind === 'checkin_90')) {
-          if (!best || best.stage !== 'checkin_90' || days > best.days) {
-            best = { stage: 'checkin_90', days, source: 'bought' };
-          }
-        } else if (days >= 30 && !evs.some((ev) => ev.kind === 'checkin_30')) {
-          if (!best || (best.stage !== 'checkin_90' && days > best.days)) {
-            best = { stage: 'checkin_30', days, source: 'bought' };
-          }
-        }
-      }
-
-      // 若无带日期的购买记录，按录入满 30 天兜底进入待回访池
-      if (!best && !purchases.length && product.created_at) {
-        const createdMs = new Date(product.created_at.slice(0, 10) + 'T00:00:00').getTime();
-        if (!Number.isNaN(createdMs)) {
-          const days = Math.floor((todayMs - createdMs) / 86400000);
-          if (days >= 90 && !prodEvs.some((ev) => ev.kind === 'checkin_90')) {
-            best = { stage: 'checkin_90', days, source: 'created' };
-          } else if (days >= 30 && !prodEvs.some((ev) => ev.kind === 'checkin_30')) {
-            best = { stage: 'checkin_30', days, source: 'created' };
-          }
+      for (const pu of candidates) {
+        const days = Math.floor((todayMs - Date.parse(pu.bought_at)) / 86400000);
+        if (!Number.isFinite(days) || days < 30) continue;
+        const stage = days >= 90 ? 'checkin_90' : 'checkin_30';
+        const done = events.some((ev) =>
+          (!pu.id || ev.purchase_id === pu.id) && (ev.kind === 'skip' || ev.kind === stage)
+        );
+        if (!done && (!best || days > best.days)) {
+          best = { stage, days, purchaseId: pu.id, source: pu.id ? 'bought' : 'created' };
         }
       }
       return best;
     }
 
+    function isPrivateImage(img) {
+      return !!img.is_private || !img.role || ['receipt', 'order_screenshot', 'unknown'].includes(img.role);
+    }
+
     function pickDefaultCoverImage(imgs) {
-      if (!imgs || !imgs.length) return null;
-      return imgs.find((i) => i.role === 'product_photo') || imgs[0];
+      const visible = imgs.filter((img) => !isPrivateImage(img));
+      return visible.find((img) => img.role === 'product_photo') || visible[0] || null;
     }
 
     function getProductCoverImage(product) {
-      const imgs = getProductImages(product.id);
-      if (!imgs.length) return null;
-      const realPhoto = imgs.find((i) => i.role === 'product_photo');
-      if (realPhoto) return realPhoto;
-      if (product.cover_image_id) {
-        const found = imgs.find((i) => i.id === product.cover_image_id);
-        if (found) return found;
-      }
-      return imgs[0];
+      return pickDefaultCoverImage(getProductImages(product.id));
     }
 
     function getLatestReviewNote(productId) {
-      const ev = appState.review_events
-        .filter((e) => !e.deleted_at && e.product_id === productId && e.note && e.note.trim())
-        .sort((a, b) => ((b.at || b.created_at) > (a.at || a.created_at) ? 1 : -1))[0];
-      return ev ? ev.note.trim() : '';
+      const events = reviewsFor(productId);
+      const verdict = events.find((ev) => ev.verdict)?.verdict;
+      // 改过结论时，不把相反的旧评价拼接到新结论下。
+      for (const ev of events) {
+        if (ev.verdict && ev.verdict !== verdict) break;
+        if (ev.note?.trim()) return ev.note.trim();
+      }
+      return '';
     }
 
     function getProductImages(productId) {
@@ -1298,6 +1296,7 @@
 
       await Repo.putBatch(batch);
       await loadAllData();
+      renderApp();
       if (appState.activeDetailProductId) renderDetailModal(appState.activeDetailProductId);
       showToast('已删除图片');
     }
@@ -1345,7 +1344,6 @@
         cfg.mode === 'custom_openai' && cfg.model
           ? `自定义接口 (${cfg.model})`
           : '内置 Gemini 3 Flash 多模态模型';
-      $('captureEngineInfo').textContent = `当前解析引擎：${label} · 数据仅存当前浏览器 IndexedDB`;
       $('settingsEngineBadge').textContent = label;
     }
 
@@ -1493,7 +1491,7 @@
       const dismissedDate = localStorage.getItem(DUE_DISMISSED_KEY);
       const dueProducts = activeProducts.filter((p) => dueMap.has(p.id));
 
-      if (!dueProducts.length || dismissedDate === todayYYYYMMDD() || !['all', 'due'].includes(appState.filterVerdict) || appState.searchQuery.trim()) {
+      if (!dueProducts.length || dismissedDate === todayYYYYMMDD() || appState.filterVerdict !== 'due' || appState.searchQuery.trim()) {
         banner.classList.add('hidden');
         return;
       }
@@ -1516,23 +1514,13 @@
       const activeProducts = appState.products.filter((p) => !p.deleted_at);
       const brandMap = new Map(activeBrands.map((b) => [b.id, b]));
 
-      let dueTotal = 0;
       const dueMap = new Map();
       activeProducts.forEach((p) => {
         const info = getProductDueInfo(p);
         if (info) {
-          dueTotal++;
           dueMap.set(p.id, info);
         }
       });
-
-      const dueBadge = $('dueCountBadge');
-      if (dueTotal > 0) {
-        dueBadge.textContent = dueTotal;
-        dueBadge.classList.remove('hidden');
-      } else {
-        dueBadge.classList.add('hidden');
-      }
 
       // 分类下拉框（仅展示库里实际存在的品类）
       const usedCats = [...new Set(activeProducts.map((p) => p.category || 'other'))];
@@ -1572,34 +1560,43 @@
 
       $('brandDatalist').innerHTML = activeBrands.map((b) => `<option value="${escapeHtml(b.name)}"></option>`).join('');
 
-      // 顶部待回访轻提醒
-      renderDueReminderBanner(activeProducts, dueMap);
+      const extra = [];
+      if (appState.filterVerdict === 'due') extra.push('待回访');
+      if (appState.filterVerdict === 'meh') extra.push('平庸');
+      if (appState.filterCategory !== 'all') extra.push('分类');
+      if (appState.filterBrandId !== 'all') extra.push('品牌');
+      $('moreFiltersLabel').textContent = extra.length ? '更多 · ' + (extra.length === 1 ? extra[0] : extra.length) : '更多';
+      $('resetFiltersBtn').classList.toggle('hidden', !extra.length && appState.filterVerdict === 'all');
+      document.querySelectorAll('.filter-pill').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.filter === appState.filterVerdict));
+      });
 
-      const q = appState.searchQuery.trim().toLowerCase();
-      const filtered = activeProducts.filter((p) => {
-        if (appState.filterVerdict === 'due' && !dueMap.has(p.id)) return false;
-        if (['rebuy', 'avoid', 'meh'].includes(appState.filterVerdict) && p.verdict !== appState.filterVerdict) return false;
+      const terms = appState.searchQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const scoped = activeProducts.filter((p) => {
         if (appState.filterCategory !== 'all' && (p.category || 'other') !== appState.filterCategory) return false;
         if (appState.filterBrandId === '__none__' && p.brand_id) return false;
         if (appState.filterBrandId !== 'all' && appState.filterBrandId !== '__none__' && p.brand_id !== appState.filterBrandId) return false;
 
-        if (q) {
-          const brand = p.brand_id ? brandMap.get(p.brand_id) : null;
-          const catLabel = CATEGORY_LABELS[p.category || 'other'] || '';
-          const haystack = [
-            p.name,
-            catLabel,
-            p.category || '',
-            p.subcategory || '',
-            brand?.name || '',
-            ...(brand?.aliases || []),
-            ...(p.attrs || []).map((a) => `${a.key} ${a.value}`),
-          ].join(' ').toLowerCase();
-          if (!haystack.includes(q)) return false;
-        }
-        return true;
-      }).sort((a, b) => (b.updated_at > a.updated_at ? 1 : -1));
+        if (!terms.length) return true;
+        const brand = brandMap.get(p.brand_id);
+        const haystack = [
+          p.name, CATEGORY_LABELS[p.category || 'other'], p.category, p.subcategory,
+          brand?.name, ...(brand?.aliases || []), VERDICT_META[p.verdict || 'null']?.label,
+          ...(p.attrs || []).flatMap((a) => [a.key, a.value]),
+          ...reviewsFor(p.id).flatMap((ev) => [ev.note, ev.at?.slice(0, 10)]),
+          ...purchasesFor(p.id).flatMap((pu) => [pu.channel, pu.variant, pu.bought_at, pu.price, pu.quantity]),
+        ].join(' ').toLowerCase();
+        return terms.every((term) => haystack.includes(term));
+      });
+      const dueCount = scoped.filter((p) => dueMap.has(p.id)).length;
+      $('dueCountBadge').textContent = dueCount;
+      $('dueCountBadge').classList.toggle('hidden', !dueCount);
+      const filtered = scoped.filter((p) => {
+        if (appState.filterVerdict === 'due') return dueMap.has(p.id);
+        return appState.filterVerdict === 'all' || p.verdict === appState.filterVerdict;
+      }).sort((a, b) => b.updated_at.localeCompare(a.updated_at));
 
+      renderDueReminderBanner(filtered, dueMap);
       // 记录当前列表顺序，供详情页左右滑动切换使用
       appState.filteredProductIds = filtered.map((p) => p.id);
 
@@ -1627,8 +1624,10 @@
       if (!filtered.length) {
         empty.classList.remove('hidden');
         $('emptyStateTitle').textContent = activeProducts.length
-          ? '没有符合当前筛选条件的商品'
+          ? '没有找到匹配的记录'
           : '暂无商品记录，点击「记录」';
+        $('emptyStateHint').classList.toggle('hidden', activeProducts.length > 0);
+        $('emptyCaptureBtn').textContent = activeProducts.length ? '清除搜索和筛选' : '+ 记录第一件商品';
         return;
       }
       empty.classList.add('hidden');
@@ -1636,40 +1635,30 @@
       filtered.forEach((p) => {
         const brand = p.brand_id ? brandMap.get(p.brand_id) : null;
         const verdictMeta = VERDICT_META[p.verdict || 'null'] || VERDICT_META.null;
-        const dueInfo = dueMap.get(p.id);
-        const purchases = appState.purchases
-          .filter((pu) => !pu.deleted_at && pu.product_id === p.id)
-          .sort((a, b) => ((b.bought_at || b.created_at) > (a.bought_at || a.created_at) ? 1 : -1));
-
-        const latestPaid = purchases.find((pu) => pu.price !== null && pu.price !== undefined);
+        const purchases = purchasesFor(p.id);
         const coverImg = getProductCoverImage(p);
-
-        // 第三行极简辅助信息：价格 + 关键参数（若无参数则取最新一条评价摘要）
-        const metaParts = [];
-        if (latestPaid) metaParts.push(`¥${latestPaid.price}`);
-        if (p.attrs && p.attrs.length) {
-          p.attrs.slice(0, 2).forEach((a) => {
-            const val = (a.value || a.key || '').trim();
-            if (val) metaParts.push(val);
-          });
-        } else {
-          const note = getLatestReviewNote(p.id);
-          if (note) metaParts.push(note);
-        }
-        const metaLine = metaParts.join(' · ');
+        const note = getLatestReviewNote(p.id);
+        const fallback = (p.attrs || []).slice(0, 2).map((a) => {
+          const value = (a.value || a.key || '').trim();
+          return ['推荐', '避坑'].includes(a.key) ? `${a.key}：${value}` : value;
+        }).filter(Boolean).join(' · ');
+        const summary = note || fallback;
+        const metaLine = purchases.length
+          ? `${lastPriceLabel(purchases[0])} · 买过 ${purchases.length} 次` : '';
+        const showBrand = brand && !p.name.toLowerCase().includes(brand.name.toLowerCase());
 
         const card = document.createElement('article');
         card.className = 'group rounded-2xl bg-card hover:bg-cardHover border border-borderSubtle p-4 flex items-center justify-between gap-3.5 transition cursor-pointer shadow-xs dark:shadow-none';
         card.innerHTML = `
           <div class="min-w-0 flex-1 space-y-1">
-            <h3 class="text-[15px] font-semibold text-zinc-900 dark:text-zinc-100 leading-snug line-clamp-2">${escapeHtml(p.name)}</h3>
-            <div class="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 flex-wrap">
-              <span class="w-1.5 h-1.5 rounded-full shrink-0 ${verdictMeta.dot}"></span>
-              <span class="font-medium ${verdictMeta.cls}">${verdictMeta.label}</span>
-              ${brand ? `<span>·</span><span class="truncate max-w-[120px]">${escapeHtml(brand.name)}</span>` : ''}
-              ${dueInfo ? `<span class="px-1.5 py-0.2 rounded text-[10px] bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">待回访</span>` : ''}
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-[15px] font-semibold leading-snug line-clamp-2 break-words">${showBrand ? escapeHtml(brand.name) + ' · ' : ''}${escapeHtml(p.name)}</h3>
+              <span class="inline-flex items-center gap-1.5 shrink-0 text-xs font-medium ${verdictMeta.cls}">
+                <span class="w-1.5 h-1.5 rounded-full ${verdictMeta.dot}"></span>${verdictMeta.label}
+              </span>
             </div>
-            ${metaLine ? `<p class="text-xs text-zinc-500 dark:text-zinc-400 truncate pt-0.5">${escapeHtml(metaLine)}</p>` : ''}
+            ${summary ? `<p class="text-sm leading-snug line-clamp-2 break-words text-zinc-700 dark:text-zinc-300">${escapeHtml(summary)}</p>` : ''}
+            ${metaLine ? `<p class="text-xs text-zinc-500 dark:text-zinc-400 pt-0.5">${escapeHtml(metaLine)}</p>` : ''}
           </div>
           ${coverImg ? `<img src="${coverImg.dataUrl}" alt="${escapeHtml(p.name)}" class="w-16 h-16 rounded-xl object-cover shrink-0 border border-borderSubtle bg-canvas" />` : ''}
         `;
@@ -1718,12 +1707,26 @@
       }, 90);
     }
 
+    function clearReviewDraft() {
+      $('evKind').value = 'note';
+      $('evVerdict').value = '';
+      $('evNote').value = '';
+      $('appendEventForm').classList.add('hidden');
+    }
+
+    function clearPurchaseDraft() {
+      $('rpPrice').value = $('rpChannel').value = $('rpVariant').value = '';
+      $('rpQty').value = '1';
+      $('rpDate').value = todayYYYYMMDD();
+      $('addPurchaseForm').classList.add('hidden');
+    }
+
     function resetDetailSubPanels() {
       $('editProductForm').classList.add('hidden');
-      $('addPurchaseForm').classList.add('hidden');
+      clearPurchaseDraft();
       $('detailPurchasesPanel').classList.add('hidden');
       $('detailPurchasesChevron').classList.remove('rotate-180');
-      $('appendEventForm').classList.add('hidden');
+      clearReviewDraft();
     }
 
     function openDetailModal(productId) {
@@ -1760,7 +1763,7 @@
       $('detailVerdictDot').className = `w-1.5 h-1.5 rounded-full shrink-0 ${vm.dot}`;
       $('detailVerdictBadge').textContent = vm.label;
       $('detailVerdictBadge').className = `font-medium ${vm.cls}`;
-      if (brand) {
+      if (brand && brand.name !== p.name) {
         $('detailBrand').textContent = brand.name;
         $('detailBrand').classList.remove('hidden');
         $('detailBrandSep').classList.remove('hidden');
@@ -1825,15 +1828,10 @@
       });
 
       // 购买记录摘要条与展开明细
-      const purchases = appState.purchases
-        .filter((pu) => !pu.deleted_at && pu.product_id === p.id)
-        .sort((a, b) => ((b.bought_at || b.created_at) > (a.bought_at || a.created_at) ? 1 : -1));
-
+      const purchases = purchasesFor(p.id);
       if (purchases.length) {
         const latest = purchases[0];
-        const latestPaid = purchases.find((pu) => pu.price !== null && pu.price !== undefined);
-        const parts = [`购买记录 · ${purchases.length} 次`];
-        if (latestPaid) parts.push(`最近 ¥${latestPaid.price}`);
+        const parts = [`购买记录 · ${purchases.length} 次`, lastPriceLabel(latest)];
         if (latest.bought_at) parts.push(`(${latest.bought_at.slice(5)})`);
         $('detailPurchasesSummary').textContent = parts.join(' ');
       } else {
@@ -1868,7 +1866,7 @@
               <div class="p-2.5 rounded-xl bg-card border border-borderSubtle flex items-center justify-between gap-2 text-xs">
                 <div class="space-y-0.5 min-w-0">
                   <div class="text-zinc-800 dark:text-zinc-200 font-medium">
-                    ${pu.bought_at || '日期未填'} · ${pu.price !== null && pu.price !== undefined ? `实付 ¥${pu.price}` : '暂无标价'} ${pu.quantity > 1 ? `× ${pu.quantity}` : ''}
+                    ${pu.bought_at || '日期未填'} · ${pu.price == null ? '未记价' : `实付 ¥${pu.price}`}${pu.quantity > 1 ? `（${pu.quantity} 件）` : ''}
                   </div>
                   <div class="text-zinc-500 truncate">${escapeHtml(pu.channel || '未填渠道')} ${pu.variant ? `· ${escapeHtml(pu.variant)}` : ''}</div>
                 </div>
@@ -1933,9 +1931,7 @@
       });
 
       // 评价时间轴（更清爽的卡片样式）
-      const events = appState.review_events
-        .filter((ev) => !ev.deleted_at && ev.product_id === p.id)
-        .sort((a, b) => (b.at > a.at ? 1 : -1));
+      const events = reviewsFor(p.id);
 
       $('detailTimelineList').innerHTML = events.length
         ? events.map((ev) => {
@@ -1985,6 +1981,8 @@
       $('lightboxPrevBtn').classList.toggle('hidden', imgs.length <= 1);
       $('lightboxNextBtn').classList.toggle('hidden', imgs.length <= 1);
       $('lightboxDeleteBtn').classList.toggle('hidden', !appState.lightboxCanDelete);
+      $('lightboxPrivacy').classList.toggle('hidden', !appState.lightboxCanDelete);
+      $('lightboxPrivacy').value = isPrivateImage(cur) ? 'private' : 'photo';
     }
 
     // =========================================================================
@@ -2003,9 +2001,7 @@
     }
 
     function getDaysSinceLastPurchase(productId) {
-      const purchases = appState.purchases
-        .filter((pu) => !pu.deleted_at && pu.product_id === productId && pu.bought_at)
-        .sort((a, b) => (b.bought_at > a.bought_at ? 1 : -1));
+      const purchases = purchasesFor(productId).filter((pu) => pu.bought_at);
       if (!purchases.length) return null;
       const todayMs = new Date(todayYYYYMMDD() + 'T00:00:00').getTime();
       const boughtMs = new Date(purchases[0].bought_at + 'T00:00:00').getTime();
@@ -2125,7 +2121,7 @@
         <div class="relative rounded-xl overflow-hidden border border-borderSubtle bg-canvas">
           <img src="${img.dataUrl}" data-ai-preview="${i}" class="w-full h-24 object-cover cursor-pointer" alt="素材" />
           <button type="button" data-rm-img="${i}" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/75 text-zinc-200 text-xs flex items-center justify-center cursor-pointer">×</button>
-          <div class="px-2 py-1 text-[10px] font-mono text-zinc-500 dark:text-zinc-400 truncate">${img.width}×${img.height} · ${(img.size/1024).toFixed(0)}KB</div>
+          <div class="px-2 py-1 text-xs text-zinc-500 dark:text-zinc-400 truncate">${isPrivateImage(img) ? '私密图 · 默认不备份' : '商品图'}</div>
         </div>
       `).join('');
       box.querySelectorAll('[data-ai-preview]').forEach((el) => {
@@ -2157,18 +2153,102 @@
       $('cameraInput').value = '';
     }
 
-    function renderDraftReview(items, rawJsonText) {
-      appState.pendingDraftItems = items;
-      appState.pendingRawJsonText = rawJsonText || '';
-      $('draftItemCount').textContent = `共 ${items.length} 件商品`;
-      $('mergeDraftItemsBtn').classList.toggle('hidden', items.length <= 1);
-      if (rawJsonText) {
-        $('rawModelJsonBox').textContent = rawJsonText;
-        $('rawJsonDetails').classList.remove('hidden');
-      } else {
-        $('rawJsonDetails').classList.add('hidden');
+    function matchingProducts(name, brandName) {
+      const normalize = (text) => (text || '').normalize('NFKC').toLowerCase().replace(/[\s·•_-]+/g, '');
+      const brandKey = normalize(brandName);
+      const query = normalize(name);
+      if (!query) return [];
+      const brands = new Map(appState.brands.filter((b) => !b.deleted_at).map((b) => [b.id, b]));
+      const matches = [];
+      for (const p of appState.products) {
+        if (p.deleted_at) continue;
+        const brand = brands.get(p.brand_id);
+        const keys = brand ? [brand.name, ...(brand.aliases || [])].map(normalize).filter(Boolean) : [];
+        const key = normalize(p.name);
+        if (!key) continue;
+        const names = [key, ...keys.map((b) => key.startsWith(b) ? key.slice(b.length) : b + key)].filter(Boolean);
+        const exact = names.includes(query);
+        const similar = names.some((n) => Math.min(n.length, query.length) >= 2 && (n.includes(query) || query.includes(n)));
+        if (!exact && !similar) continue;
+        const score = (exact ? 2 : 0) + (brandKey && keys.includes(brandKey) ? 1 : 0);
+        matches.push({ product: p, brand, score });
       }
+      return matches.sort((a, b) => b.score - a.score || b.product.updated_at.localeCompare(a.product.updated_at));
+    }
 
+    // 识别和手填共用候选提示。只在用户选定且确认入库后写入购买记录。
+    function renderDraftMatches(card) {
+      const name = card.querySelector('[data-f="product_name"]');
+      const brandName = card.querySelector('[data-f="brand_name"]');
+      const date = card.querySelector('[data-f="bought_at"]');
+      const box = card.querySelector('.draft-matches');
+      const selectedId = card.dataset.targetId;
+      name.readOnly = brandName.readOnly = !!selectedId;
+      card.querySelector('[data-f="category"]').hidden = !!selectedId;
+      card.querySelector('[data-f="verdict"] option[value=""]').textContent = selectedId ? '保持原结论' : '结论：未定论';
+      box.replaceChildren();
+      const matches = matchingProducts(name.value, brandName.value);
+      const shown = selectedId ? matches.filter((m) => m.product.id === selectedId) : matches.slice(0, 3);
+      for (const { product, brand } of shown) {
+        const vm = VERDICT_META[product.verdict || 'null'];
+        const label = brand && !product.name.includes(brand.name) ? brand.name + ' · ' + product.name : product.name;
+        const last = purchasesFor(product.id)[0];
+        const note = getLatestReviewNote(product.id);
+        const row = document.createElement('div');
+        row.className = 'rounded-lg bg-card border border-borderSubtle p-2.5 text-xs space-y-1.5 break-words';
+        row.innerHTML = `
+          <div class="font-medium">${selectedId ? '将追加到' : '已有'}「${escapeHtml(label)}」</div>
+          <p class="${vm.cls} line-clamp-2">${vm.label}${note ? ' · ' + escapeHtml(note) : ''}</p>
+          ${last?.variant ? `<p class="text-zinc-500">${escapeHtml(last.variant)}</p>` : ''}
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-zinc-500 dark:text-zinc-400">${selectedId ? '保留原档案，新增一次购买' : '也可以直接新建'}</span>
+            <button type="button" class="px-2.5 py-2 rounded-lg bg-canvas font-medium text-emerald-700 dark:text-emerald-400">${selectedId ? '改为新建' : '追加一次购买'}</button>
+          </div>`;
+        row.querySelector('button').onclick = () => {
+          if (selectedId) {
+            delete card.dataset.targetId;
+            if (card.dataset.autoDate === date.value) date.value = '';
+            delete card.dataset.autoDate;
+          } else {
+            card.dataset.targetId = product.id;
+            if (!date.value) date.value = card.dataset.autoDate = todayYYYYMMDD();
+          }
+          renderDraftMatches(card);
+          updateDraftSummary(card);
+          updateDraftControls();
+        };
+        box.appendChild(row);
+      }
+    }
+
+    function updateDraftControls() {
+      const cards = [...$('draftItemsContainer').querySelectorAll('.draft-card')];
+      cards.forEach((card, i) => {
+        card.dataset.idx = i;
+        card.querySelector('[data-rm-draft]').dataset.rmDraft = i;
+        card.querySelector('.draft-number').textContent = '商品 #' + (i + 1);
+      });
+      const count = cards.filter((card) => card.dataset.targetId).length;
+      $('draftItemCount').textContent = count ? `新建 ${cards.length - count} · 追加 ${count}` : `共 ${cards.length} 件商品`;
+      $('mergeDraftItemsBtn').classList.toggle('hidden', cards.length <= 1 || count > 0);
+      $('draftReviewArea').classList.toggle('hidden', !cards.length);
+    }
+
+    function updateDraftSummary(card) {
+      const row = readDraft(card);
+      const parts = [];
+      if (!row.targetId && row.category && row.category !== 'other') parts.push(CATEGORY_LABELS[row.category]);
+      if (row.priceStr) parts.push('¥' + row.priceStr);
+      if (row.orig.quantity > 1) parts.push(row.orig.quantity + ' 件');
+      if (row.orig.variant) parts.push(row.orig.variant);
+      if (row.boughtAt) parts.push(row.boughtAt);
+      if (row.channel) parts.push(row.channel);
+      card.querySelector('summary').textContent = parts.length
+        ? `更多细节（${parts.join(' · ')}）` : '更多细节（分类、价格、日期等）';
+    }
+
+    function renderDraftReview(items) {
+      appState.pendingDraftItems = items;
       const box = $('draftItemsContainer');
       box.innerHTML = items.map((it, idx) => {
         const missingName = !it.product_name;
@@ -2183,19 +2263,10 @@
           .map(([k, label]) => `<option value="${k}" ${inferredCat === k ? 'selected' : ''}>分类：${label}</option>`)
           .join('');
 
-        const detailPreviewParts = [];
-        if (inferredCat && inferredCat !== 'other') detailPreviewParts.push(CATEGORY_LABELS[inferredCat]);
-        if (it.total_price !== null && it.total_price !== undefined) detailPreviewParts.push(`¥${it.total_price}`);
-        if (it.bought_at) detailPreviewParts.push(it.bought_at);
-        if (it.channel) detailPreviewParts.push(it.channel);
-        const detailSummary = detailPreviewParts.length
-          ? `更多细节（${detailPreviewParts.join(' · ')}）`
-          : '更多细节（分类 / 价格 / 日期 / 渠道 / 标签，可选）';
-
         return `
           <div class="draft-card p-3.5 rounded-xl bg-canvas border border-borderSubtle space-y-2.5" data-idx="${idx}">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-zinc-700 dark:text-zinc-300">商品 #${idx + 1}</span>
+              <span class="draft-number text-xs font-medium text-zinc-700 dark:text-zinc-300">商品 #${idx + 1}</span>
               <button type="button" data-rm-draft="${idx}" class="text-xs text-red-600 hover:text-red-500 dark:text-red-400 dark:hover:text-red-300 cursor-pointer">移除</button>
             </div>
 
@@ -2207,6 +2278,7 @@
                 class="px-2.5 py-2 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-borderFocus" />
             </div>
 
+            <div class="draft-matches space-y-2 empty:hidden" aria-live="polite"></div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <select data-f="verdict" class="px-2.5 py-2 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-borderFocus">
                 <option value="" ${verdictVal === '' ? 'selected' : ''}>结论：未定论</option>
@@ -2221,12 +2293,12 @@
 
             <!-- 低频字段折叠区 -->
             <details class="rounded-lg bg-card/80 dark:bg-card/60 border border-borderSubtle/80 px-3 py-2">
-              <summary class="text-xs text-zinc-500 dark:text-zinc-400 cursor-pointer select-none hover:text-zinc-900 dark:hover:text-zinc-200">${escapeHtml(detailSummary)}</summary>
+              <summary class="text-xs text-zinc-500 dark:text-zinc-400 cursor-pointer select-none hover:text-zinc-900 dark:hover:text-zinc-200"></summary>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2.5 pt-2 border-t border-borderSubtle/60">
                 <select data-f="category" class="px-2.5 py-1.5 rounded-lg bg-canvas border border-borderSubtle text-xs text-zinc-900 dark:text-zinc-100">
                   ${catOptionsHtml}
                 </select>
-                <input data-f="total_price" type="number" step="0.01" value="${it.total_price ?? ''}" placeholder="实付总价 ¥（可选）"
+                <input data-f="total_price" type="number" step="0.01" value="${escapeHtml(it.total_price ?? '')}" placeholder="实付总价 ¥（可选）"
                   class="px-2.5 py-1.5 rounded-lg bg-canvas border border-borderSubtle text-xs text-zinc-900 dark:text-zinc-100" />
                 <input data-f="bought_at" type="date" value="${escapeHtml(it.bought_at || '')}"
                   class="px-2.5 py-1.5 rounded-lg bg-canvas border border-borderSubtle text-xs text-zinc-900 dark:text-zinc-100" />
@@ -2240,17 +2312,109 @@
         `;
       }).join('');
 
-      box.querySelectorAll('[data-rm-draft]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          appState.pendingDraftItems.splice(Number(btn.dataset.rmDraft), 1);
-          if (!appState.pendingDraftItems.length) {
-            $('draftReviewArea').classList.add('hidden');
-          } else {
-            renderDraftReview(appState.pendingDraftItems, rawJsonText);
-          }
+      box.querySelectorAll('.draft-card').forEach((card) => {
+        card.querySelectorAll('[data-f="product_name"], [data-f="brand_name"]').forEach((input) => {
+          input.oninput = () => renderDraftMatches(card);
         });
+        card.querySelector('[data-rm-draft]').onclick = () => {
+          // 原地删除，其他卡片保留用户改动、复购目标及折叠状态。
+          appState.pendingDraftItems.splice(Number(card.dataset.idx), 1);
+          card.remove();
+          updateDraftControls();
+          $('aiStatusBanner').classList.add('hidden');
+        };
+        card.querySelector('details').oninput = () => updateDraftSummary(card);
+        renderDraftMatches(card);
+        updateDraftSummary(card);
       });
-      $('draftReviewArea').classList.remove('hidden');
+      updateDraftControls();
+    }
+
+    function readDraft(card) {
+      const value = (field) => card.querySelector(`[data-f="${field}"]`).value.trim();
+      return {
+        orig: appState.pendingDraftItems[Number(card.dataset.idx)],
+        targetId: card.dataset.targetId,
+        name: value('product_name'), brandName: value('brand_name'),
+        verdict: value('verdict') || null, reviewNote: value('review_note'),
+        category: value('category'), priceStr: value('total_price'),
+        boughtAt: value('bought_at') || null, channel: value('channel'),
+        attrs: parseAttrsString(value('attrs')),
+      };
+    }
+
+    async function saveDraftRows(rows) {
+      const batch = [];
+      const ts = nowISO();
+      const products = new Map();
+      const newEvents = [];
+      const images = appState.aiImages.slice();
+
+      for (const row of rows) {
+        const { orig, targetId, name, brandName, category, attrs, verdict, reviewNote, priceStr, boughtAt, channel } = row;
+        const productId = targetId || uuid();
+        const hasPurchase = targetId || priceStr !== '' || boughtAt || channel;
+        const purchaseId = hasPurchase ? uuid() : null;
+        if (targetId) {
+          const existing = products.get(targetId) || appState.products.find((p) => !p.deleted_at && p.id === targetId);
+          if (!existing) throw new Error('原商品已不存在，请重新核对');
+          products.set(productId, { ...existing, updated_at: ts });
+        } else {
+          products.set(productId, {
+            id: productId, name, brand_id: await findOrCreateBrand(brandName),
+            category: category && category !== 'other' ? category : inferCategory(name, brandName, orig.subcategory, attrs),
+            subcategory: orig.subcategory || null, attrs, verdict: null, cover_image_id: null,
+            created_at: ts, updated_at: ts, deleted_at: null,
+          });
+        }
+        const product = products.get(productId);
+        const imageIds = [];
+        for (const img of images) {
+          const image = {
+            ...img, id: uuid(), product_id: productId, purchase_id: purchaseId,
+            role: img.role || 'unknown', is_private: isPrivateImage(img),
+            created_at: ts, updated_at: ts, deleted_at: null,
+          };
+          imageIds.push(image.id);
+          if (!image.is_private && !product.cover_image_id) product.cover_image_id = image.id;
+          batch.push({ store: 'images', record: image });
+        }
+        if (purchaseId) {
+          // 复购的口味、菜品等只属于本次购买，保留原档案的属性。
+          const variant = [orig.variant];
+          if (targetId) {
+            for (const { key, value } of attrs) {
+              if (value && value !== orig.variant && !product.attrs?.some((a) => a.key === key && a.value === value)) {
+                variant.push(key + '：' + value);
+              }
+            }
+          }
+          batch.push({ store: 'purchases', record: {
+            id: purchaseId, product_id: productId, quantity: orig.quantity || 1,
+            price: priceStr === '' ? null : Number(priceStr), bought_at: boughtAt, channel,
+            variant: variant.filter(Boolean).join(' · '), image_ids: imageIds,
+            created_at: ts, updated_at: ts, deleted_at: null,
+          }});
+        }
+        if (verdict || reviewNote) {
+          const event = {
+            id: uuid(), product_id: productId, purchase_id: purchaseId, kind: 'note',
+            verdict, note: reviewNote, at: nowISO(), created_at: ts, updated_at: ts, deleted_at: null,
+          };
+          newEvents.push(event);
+          batch.push({ store: 'review_events', record: event });
+        }
+      }
+      const addedByProduct = groupByProduct(newEvents);
+      for (const product of products.values()) {
+        const added = addedByProduct.get(product.id);
+        if (added) {
+          const events = [...added, ...reviewsFor(product.id)].sort(byNewest);
+          product.verdict = events.find((ev) => ev.verdict)?.verdict || null;
+        }
+        batch.push({ store: 'products', record: product });
+      }
+      await Repo.putBatch(batch);
     }
 
     function parseAttrsString(str) {
@@ -2270,7 +2434,7 @@
     function updateBackupMetaUI() {
       const last = localStorage.getItem(LAST_BACKUP_KEY);
       if (!last) {
-        $('lastBackupText').textContent = '尚未进行过备份（建议定期导出 JSON 备份包）';
+        $('lastBackupText').textContent = '尚未备份';
       } else {
         const days = Math.floor((Date.now() - new Date(last).getTime()) / 86400000);
         $('lastBackupText').textContent = `距上次备份 ${days} 天（${last.slice(0, 10)}）`;
@@ -2281,12 +2445,12 @@
       if (navigator.storage && navigator.storage.persist) {
         try {
           const granted = await navigator.storage.persist();
-          $('persistStatusText').textContent = granted ? '持久化存储：已授权' : '持久化存储：浏览器自动管理';
+          $('persistStatusText').textContent = granted ? '已获长期存储权限' : '由浏览器管理';
         } catch {
-          $('persistStatusText').textContent = '持久化存储：不支持检测';
+          $('persistStatusText').textContent = '由浏览器管理';
         }
       } else {
-        $('persistStatusText').textContent = '持久化存储：不支持检测';
+        $('persistStatusText').textContent = '由浏览器管理';
       }
     }
 
@@ -2294,7 +2458,10 @@
     // 10. 事件绑定与启动
     // =========================================================================
     function bindEvents() {
-      $('themeToggleBtn').onclick = cycleThemeMode;
+      $('themeSelect').onchange = (e) => {
+        applyTheme(e.target.value);
+        try { localStorage.setItem(THEME_STORAGE_KEY, appState.themeMode); } catch {}
+      };
 
       const openCapture = () => {
         $('captureModal').classList.remove('hidden');
@@ -2303,7 +2470,11 @@
       };
       $('openCaptureBtn').onclick = openCapture;
       $('fabCaptureBtn').onclick = openCapture;
-      $('emptyCaptureBtn').onclick = openCapture;
+      $('emptyCaptureBtn').onclick = () => {
+        if (!appState.products.some((p) => !p.deleted_at)) return openCapture();
+        $('searchInput').value = appState.searchQuery = '';
+        resetFilters();
+      };
       $('closeCaptureBtn').onclick = () => $('captureModal').classList.add('hidden');
 
       $('openSettingsBtn').onclick = () => {
@@ -2313,7 +2484,8 @@
         $('cfgModel').value = appState.engineConfig.model || '';
         $('cfgApiKey').value = appState.engineConfig.apiKey || '';
         $('customEndpointFields').classList.toggle('hidden', $('cfgEngineMode').value !== 'custom_openai');
-        $('downloadBackupBtn').classList.add('hidden');
+        $('includePrivateImages').checked = false;
+        invalidateBackup();
         $('settingsModal').classList.remove('hidden');
       };
       $('closeSettingsBtn').onclick = () => $('settingsModal').classList.add('hidden');
@@ -2336,14 +2508,12 @@
         const hidden = form.classList.toggle('hidden');
         if (!hidden) $('evNote').focus();
       };
-      $('cancelAppendEventBtn').onclick = () => {
-        $('appendEventForm').classList.add('hidden');
-      };
+      $('cancelAppendEventBtn').onclick = clearReviewDraft;
 
       const handleClearAll = async () => {
         const ok = await showConfirm(
           '清空全部本地数据',
-          '此操作将彻底清空当前浏览器 IndexedDB 中的所有商品、品牌、购买记录、评价时间轴和图片，无法撤销。确定继续吗？',
+          '此操作将彻底清空当前浏览器中的所有商品、品牌、购买记录、评价时间轴和图片，无法撤销。确定继续吗？',
           '彻底清空'
         );
         if (!ok) return;
@@ -2367,17 +2537,21 @@
         appState.filterBrandId = e.target.value;
         renderApp();
       });
+      function resetFilters() {
+        appState.filterVerdict = appState.filterCategory = appState.filterBrandId = 'all';
+        renderApp();
+      }
+      $('moreFiltersBtn').onclick = () => {
+        const hidden = $('moreFilters').classList.toggle('hidden');
+        $('moreFiltersBtn').setAttribute('aria-expanded', String(!hidden));
+      };
+      $('resetFiltersBtn').onclick = resetFilters;
       document.querySelectorAll('.filter-pill').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        btn.onclick = () => {
+          if (btn.dataset.filter === 'all') return resetFilters();
           appState.filterVerdict = btn.dataset.filter;
-          document.querySelectorAll('.filter-pill').forEach((b) => {
-            const active = b === btn;
-            b.className = active
-              ? 'filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 inline-flex items-center gap-1.5'
-              : 'filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap bg-card border border-borderSubtle text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white inline-flex items-center gap-1.5';
-          });
           renderApp();
-        });
+        };
       });
 
       // Step 1: 今天吃啥弹窗事件
@@ -2428,14 +2602,18 @@
         showToast('今天不再提示，随时可在「待回访」中查看');
       };
       $('dueReminderNextBtn').onclick = () => {
-        const dueProducts = appState.products.filter((p) => !p.deleted_at && getProductDueInfo(p));
+        const dueProducts = appState.products.filter((p) => appState.filteredProductIds.includes(p.id) && getProductDueInfo(p));
         if (dueProducts.length <= 1) return;
         const others = dueProducts.filter((p) => p.id !== appState.activeDueReminderId);
         appState.activeDueReminderId = others[Math.floor(Math.random() * others.length)].id;
         renderApp();
       };
       $('dueReminderDetailBtn').onclick = () => {
-        if (appState.activeDueReminderId) openDetailModal(appState.activeDueReminderId);
+        if (!appState.activeDueReminderId) return;
+        openDetailModal(appState.activeDueReminderId);
+        const p = appState.products.find((item) => item.id === appState.activeDueReminderId);
+        $('evKind').value = getProductDueInfo(p)?.stage || 'note';
+        $('toggleAppendEventBtn').click();
       };
       document.querySelectorAll('.quick-verdict-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {
@@ -2445,14 +2623,10 @@
           const verdict = btn.dataset.quickVerdict;
           const info = getProductDueInfo(p);
           const ts = nowISO();
-          const latestPu = appState.purchases
-            .filter((pu) => !pu.deleted_at && pu.product_id === pid)
-            .sort((a, b) => ((b.bought_at || b.created_at) > (a.bought_at || a.created_at) ? 1 : -1))[0];
-
           await Repo.put('review_events', {
             id: uuid(),
             product_id: pid,
-            purchase_id: latestPu ? latestPu.id : null,
+            purchase_id: info?.purchaseId ?? null,
             kind: info ? info.stage : 'note',
             verdict,
             note: '',
@@ -2527,7 +2701,7 @@
           bought_at: null,
           channel: '',
           attrs: [],
-        }], '');
+        }]);
       };
 
       // AI 解析
@@ -2545,25 +2719,24 @@
         banner.textContent = '正在识别商品信息与评价，请稍候...';
 
         try {
-          const rawResp = await callMultimodalExtract(appState.aiImages, rawText);
+          const submitted = [...appState.aiImages];
+          const rawResp = await callMultimodalExtract(submitted, rawText);
           const cleaned = rawResp.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
           const parsed = JSON.parse(cleaned);
           const aiImageRoles = Array.isArray(parsed.image_roles) ? parsed.image_roles : [];
-          appState.aiImages.forEach((img, idx) => {
-            const r = aiImageRoles[idx];
-            if (r === 'product_photo' || r === 'order_screenshot') {
-              img.role = r;
-            }
+          submitted.forEach((img, idx) => {
+            img.role = aiImageRoles[idx] === 'product_photo' ? 'product_photo' : 'order_screenshot';
           });
+          renderAiThumbs();
           const items = Array.isArray(parsed.items) ? parsed.items : [];
           if (!items.length) {
             banner.className = 'p-3 rounded-xl text-xs border bg-amber-50 border-amber-200 text-amber-800 dark:bg-amber-950/40 dark:border-amber-800/50 dark:text-amber-300';
             banner.textContent = '未能识别出商品，你可以点「跳过识别，直接手填」。';
-            renderDraftReview([], JSON.stringify(parsed, null, 2));
+            renderDraftReview([]);
           } else {
             banner.className = 'p-3 rounded-xl text-xs border bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/40 dark:border-emerald-800/50 dark:text-emerald-300';
             banner.textContent = `识别完成，共 ${items.length} 件商品。核对无误后直接点「确认入库」。`;
-            renderDraftReview(items, JSON.stringify(parsed, null, 2));
+            renderDraftReview(items);
           }
         } catch (err) {
           banner.className = 'p-3 rounded-xl text-xs border bg-red-50 border-red-200 text-red-700 dark:bg-red-950/40 dark:border-red-800/50 dark:text-red-300';
@@ -2578,23 +2751,7 @@
         const cards = [...$('draftItemsContainer').querySelectorAll('.draft-card')];
         if (cards.length <= 1) return;
 
-        const rows = cards.map((card) => {
-          const idx = Number(card.dataset.idx);
-          const orig = appState.pendingDraftItems[idx] || {};
-          return {
-            name: card.querySelector('[data-f="product_name"]').value.trim(),
-            brandName: card.querySelector('[data-f="brand_name"]').value.trim(),
-            verdict: card.querySelector('[data-f="verdict"]').value || null,
-            reviewNote: card.querySelector('[data-f="review_note"]').value.trim(),
-            category: card.querySelector('[data-f="category"]')?.value || orig.category || 'other',
-            priceStr: card.querySelector('[data-f="total_price"]').value.trim(),
-            boughtAt: card.querySelector('[data-f="bought_at"]').value || null,
-            channel: card.querySelector('[data-f="channel"]').value.trim(),
-            attrs: parseAttrsString(card.querySelector('[data-f="attrs"]').value),
-            orig,
-          };
-        });
-
+        const rows = cards.map(readDraft);
         const firstBrand = rows.map((r) => r.brandName).find(Boolean) || '';
         const mergedName = firstBrand || rows.map((r) => r.name).filter(Boolean).slice(0, 2).join(' + ') || '合并记录';
         const mergedCategory = rows.some((r) => r.category === 'food')
@@ -2664,135 +2821,43 @@
           warnings: [],
         };
 
-        renderDraftReview([mergedItem], appState.pendingRawJsonText);
+        renderDraftReview([mergedItem]);
         showToast('已合并为 1 条记录');
       };
 
       $('discardDraftBtn').onclick = () => {
         $('draftReviewArea').classList.add('hidden');
         appState.pendingDraftItems = [];
-        appState.pendingRawJsonText = '';
+        $('draftItemsContainer').replaceChildren();
       };
 
-      // 确认草稿入库
+      // 整批校验后再写入，避免连点或部分草稿无效时重复建档。
       $('confirmDraftSaveBtn').onclick = async () => {
-        const cards = [...$('draftItemsContainer').querySelectorAll('.draft-card')];
-        if (!cards.length) return;
-        const ts = nowISO();
-        const batch = [];
-
-        for (const card of cards) {
-          const idx = Number(card.dataset.idx);
-          const orig = appState.pendingDraftItems[idx] || {};
-          const name = card.querySelector('[data-f="product_name"]').value.trim();
-          if (!name) {
-            showToast(`商品 #${idx + 1} 缺少商品名称`);
-            return;
-          }
-          const brandName = card.querySelector('[data-f="brand_name"]').value.trim();
-          const verdict = card.querySelector('[data-f="verdict"]').value || null;
-          const reviewNote = card.querySelector('[data-f="review_note"]').value.trim();
-          const priceStr = card.querySelector('[data-f="total_price"]').value.trim();
-          const boughtAt = card.querySelector('[data-f="bought_at"]').value || null;
-          const channel = card.querySelector('[data-f="channel"]').value.trim();
-          const attrs = parseAttrsString(card.querySelector('[data-f="attrs"]').value);
-
-          const brandId = await findOrCreateBrand(brandName);
-          const productId = uuid();
-          const hasPurchase = priceStr !== '' || boughtAt || channel;
-          const purchaseId = hasPurchase ? uuid() : null;
-
-          const savedImageIds = [];
-          for (const img of appState.aiImages) {
-            const imgId = uuid();
-            savedImageIds.push(imgId);
-            batch.push({
-              store: 'images',
-              record: {
-                id: imgId,
-                product_id: productId,
-                purchase_id: purchaseId,
-                hash: img.hash,
-                role: img.role || 'order_screenshot',
-                dataUrl: img.dataUrl,
-                width: img.width,
-                height: img.height,
-                size: img.size,
-                is_private: false,
-                created_at: ts,
-                updated_at: ts,
-                deleted_at: null,
-              },
-            });
-          }
-
-          const preferredCoverIdx = appState.aiImages.findIndex((img) => img.role === 'product_photo');
-          const defaultCoverId = preferredCoverIdx >= 0 ? savedImageIds[preferredCoverIdx] : (savedImageIds[0] || null);
-
-          batch.push({
-            store: 'products',
-            record: {
-              id: productId,
-              brand_id: brandId,
-              name,
-              category: (() => { const selCat = card.querySelector('[data-f="category"]')?.value; if (selCat && selCat !== 'other') return selCat; return inferCategory(name, brandName, orig.subcategory, attrs); })(),
-              subcategory: orig.subcategory || null,
-              attrs,
-              verdict,
-              cover_image_id: defaultCoverId,
-              created_at: ts,
-              updated_at: ts,
-              deleted_at: null,
-            },
-          });
-
-          if (hasPurchase) {
-            batch.push({
-              store: 'purchases',
-              record: {
-                id: purchaseId,
-                product_id: productId,
-                quantity: orig.quantity || 1,
-                price: priceStr !== '' ? Number(priceStr) : null,
-                bought_at: boughtAt,
-                channel,
-                variant: orig.variant || '',
-                image_ids: savedImageIds,
-                created_at: ts,
-                updated_at: ts,
-                deleted_at: null,
-              },
-            });
-          }
-
-          if (verdict || reviewNote) {
-            batch.push({
-              store: 'review_events',
-              record: {
-                id: uuid(),
-                product_id: productId,
-                purchase_id: purchaseId,
-                kind: 'note',
-                verdict,
-                note: reviewNote,
-                at: ts,
-                created_at: ts,
-                updated_at: ts,
-                deleted_at: null,
-              },
-            });
-          }
+        const btn = $('confirmDraftSaveBtn');
+        const rows = [...$('draftItemsContainer').querySelectorAll('.draft-card')].map(readDraft);
+        if (btn.disabled || !rows.length) return;
+        const missing = rows.findIndex((row) => !row.name);
+        if (missing >= 0) return showToast(`商品 #${missing + 1} 缺少商品名称`);
+        btn.disabled = true;
+        try {
+          await saveDraftRows(rows);
+        } catch (err) {
+          showToast('保存失败：' + err.message);
+          return;
+        } finally {
+          btn.disabled = false;
         }
 
-        await Repo.putBatch(batch);
         appState.aiImages = [];
         appState.pendingDraftItems = [];
+        $('draftItemsContainer').replaceChildren();
         $('aiRawText').value = '';
         renderAiThumbs();
         $('captureModal').classList.add('hidden');
         await loadAllData();
         renderApp();
-        showToast(`已入库 ${cards.length} 件商品`);
+        const count = rows.filter((row) => row.targetId).length;
+        showToast(count ? `已新建 ${rows.length - count} 件，追加 ${count} 次购买` : `已入库 ${rows.length} 件商品`);
       };
 
       // 详情页：编辑商品基础信息
@@ -2837,7 +2902,7 @@
         showToast('已更新商品信息');
       };
 
-      // 详情页：补传图片（单商品最多 4 张，默认 is_private = false）
+      // 补传图片未经识别，先按私密处理，预览中可设为商品图。
       $('detailImageInput').onchange = async (e) => {
         const pid = appState.activeDetailProductId;
         if (!pid) return;
@@ -2861,12 +2926,12 @@
                 product_id: pid,
                 purchase_id: null,
                 hash: item.hash,
-                role: 'product_photo',
+                role: 'unknown',
                 dataUrl: item.dataUrl,
                 width: item.width,
                 height: item.height,
                 size: item.size,
-                is_private: false,
+                is_private: true,
                 created_at: ts,
                 updated_at: ts,
                 deleted_at: null,
@@ -2878,17 +2943,11 @@
         }
         const addedCount = batch.length;
         if (addedCount) {
-          const prod = appState.products.find((p) => p.id === pid);
-          if (prod && (!prod.cover_image_id || !existing.some((i) => i.role === 'product_photo'))) {
-            prod.cover_image_id = batch[0].record.id;
-            prod.updated_at = ts;
-            batch.push({ store: 'products', record: prod });
-          }
           await Repo.putBatch(batch);
           await loadAllData();
           renderApp();
           renderDetailModal(pid);
-          showToast(`已添加 ${addedCount} 张图片`);
+          showToast(`已添加 ${addedCount} 张私密图片，点开可改为商品图`);
         }
       };
 
@@ -2917,6 +2976,17 @@
         if (appState.lightboxImages.length <= 1) return;
         appState.lightboxIndex = (appState.lightboxIndex + 1) % appState.lightboxImages.length;
         renderLightbox();
+      };
+      $('lightboxPrivacy').onchange = async (e) => {
+        const img = appState.lightboxImages[appState.lightboxIndex];
+        if (!img || !appState.lightboxCanDelete) return;
+        const priv = e.target.value === 'private';
+        const updated = { ...img, role: priv ? 'unknown' : 'product_photo', is_private: priv, updated_at: nowISO() };
+        await Repo.put('images', updated);
+        Object.assign(img, updated);
+        await loadAllData();
+        renderApp();
+        renderDetailModal(appState.activeDetailProductId);
       };
       $('lightboxDeleteBtn').onclick = (e) => {
         e.stopPropagation();
@@ -2952,7 +3022,7 @@
         $('rpDate').value = todayYYYYMMDD();
         $('addPurchaseForm').classList.toggle('hidden');
       };
-      $('cancelRepurchaseBtn').onclick = () => $('addPurchaseForm').classList.add('hidden');
+      $('cancelRepurchaseBtn').onclick = clearPurchaseDraft;
       $('saveRepurchaseBtn').onclick = async () => {
         const pid = appState.activeDetailProductId;
         if (!pid) return;
@@ -2971,10 +3041,7 @@
           updated_at: ts,
           deleted_at: null,
         });
-        $('rpPrice').value = '';
-        $('rpChannel').value = '';
-        $('rpVariant').value = '';
-        $('addPurchaseForm').classList.add('hidden');
+        clearPurchaseDraft();
         await loadAllData();
         renderApp();
         renderDetailModal(pid);
@@ -2992,14 +3059,14 @@
           return;
         }
         const ts = nowISO();
-        const latestPu = appState.purchases
-          .filter((pu) => !pu.deleted_at && pu.product_id === pid)
-          .sort((a, b) => ((b.bought_at || b.created_at) > (a.bought_at || a.created_at) ? 1 : -1))[0];
+        const due = getProductDueInfo(appState.products.find((p) => p.id === pid));
+        const purchaseId = due && (kind === due.stage || kind === 'skip')
+          ? due.purchaseId : (purchasesFor(pid)[0]?.id ?? null);
 
         await Repo.put('review_events', {
           id: uuid(),
           product_id: pid,
-          purchase_id: latestPu ? latestPu.id : null,
+          purchase_id: purchaseId,
           kind,
           verdict,
           note,
@@ -3008,15 +3075,13 @@
           updated_at: ts,
           deleted_at: null,
         });
-        $('evNote').value = '';
-        $('evVerdict').value = '';
-        $('appendEventForm').classList.add('hidden');
+        clearReviewDraft();
         await loadAllData();
         await syncProductVerdict(pid);
         await loadAllData();
         renderApp();
         renderDetailModal(pid);
-        showToast('已追加评价事件');
+        showToast('已保存评价');
       };
 
       // 设置页：引擎切换与保存
@@ -3035,6 +3100,12 @@
         showToast('已保存解析引擎设置');
       };
 
+      function invalidateBackup() {
+        appState.preparedBackupFile = null;
+        $('downloadBackupBtn').classList.add('hidden');
+      }
+      $('includePrivateImages').onchange = invalidateBackup;
+
       // 备份两步导出
       $('prepareBackupBtn').onclick = async () => {
         await loadAllData();
@@ -3047,7 +3118,7 @@
             products: appState.products,
             purchases: appState.purchases,
             review_events: appState.review_events,
-            images: appState.images.filter((img) => includePriv || !img.is_private),
+            images: appState.images.filter((img) => includePriv || !isPrivateImage(img)),
           },
         };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
