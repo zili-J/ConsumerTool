@@ -684,9 +684,6 @@
     <div class="w-full max-w-4xl flex items-center justify-between text-zinc-200 pb-3">
       <span id="lightboxCounter" class="text-xs font-mono text-zinc-400"></span>
       <div class="flex items-center gap-2">
-        <button id="lightboxSetCoverBtn" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-zinc-100 text-xs font-medium cursor-pointer">
-          设为封面
-        </button>
         <button id="lightboxDeleteBtn" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/80 border border-red-800/60 text-red-300 text-xs font-medium cursor-pointer">
           删除图片
         </button>
@@ -1210,10 +1207,6 @@
     function getProductCoverImage(product) {
       const imgs = getProductImages(product.id);
       if (!imgs.length) return null;
-      if (product.cover_image_pinned && product.cover_image_id) {
-        const pinned = imgs.find((i) => i.id === product.cover_image_id);
-        if (pinned) return pinned;
-      }
       const realPhoto = imgs.find((i) => i.role === 'product_photo');
       if (realPhoto) return realPhoto;
       if (product.cover_image_id) {
@@ -1221,21 +1214,6 @@
         if (found) return found;
       }
       return imgs[0];
-    }
-
-    async function setProductCoverImage(productId, imageId) {
-      const product = appState.products.find((p) => p.id === productId && !p.deleted_at);
-      if (!product) return;
-      const imgs = getProductImages(productId);
-      if (!imgs.some((i) => i.id === imageId)) return;
-      product.cover_image_id = imageId;
-      product.cover_image_pinned = true;
-      product.updated_at = nowISO();
-      await Repo.put('products', product);
-      await loadAllData();
-      renderApp();
-      if (appState.activeDetailProductId === productId) renderDetailModal(productId);
-      showToast('已设为首页封面');
     }
 
     function getLatestReviewNote(productId) {
@@ -1307,7 +1285,6 @@
         const remaining = getProductImages(product.id).filter((x) => x.id !== imageId);
         const nextCover = pickDefaultCoverImage(remaining);
         product.cover_image_id = nextCover ? nextCover.id : null;
-        product.cover_image_pinned = false;
         product.updated_at = ts;
         batch.push({ store: 'products', record: product });
       }
@@ -1806,27 +1783,16 @@
 
       // 商品图片缩略图（横向紧凑方图 + 补传方块）
       const prodImages = getProductImages(p.id);
-      const activeCoverImg = getProductCoverImage(p);
       const imgGrid = $('detailImagesGrid');
       if (prodImages.length) {
-        const thumbsHtml = prodImages.map((img, idx) => {
-          const isCover = activeCoverImg && img.id === activeCoverImg.id;
-          const coverBadgeHtml = prodImages.length > 1
-            ? (isCover
-                ? `<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-emerald-600/90 text-white text-[9px] leading-none font-medium pointer-events-none">封面</span>`
-                : `<button type="button" data-cover-img="${img.id}" title="设为首页封面"
-                    class="set-cover-img-btn absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/65 hover:bg-black/85 text-white text-[9px] leading-none cursor-pointer">设为封面</button>`)
-            : '';
-          return `
-          <div class="relative w-16 h-16 sm:w-[72px] sm:h-[72px] shrink-0 rounded-xl overflow-hidden border ${isCover && prodImages.length > 1 ? 'border-emerald-500/70' : 'border-borderSubtle'} bg-canvas">
+        const thumbsHtml = prodImages.map((img, idx) => `
+          <div class="relative w-16 h-16 sm:w-[72px] sm:h-[72px] shrink-0 rounded-xl overflow-hidden border border-borderSubtle bg-canvas">
             <img src="${img.dataUrl}" data-preview-idx="${idx}" alt="商品图片"
               class="detail-thumb-img w-full h-full object-cover cursor-pointer" />
             <button type="button" data-del-img="${img.id}" title="删除图片"
               class="del-detail-img-btn absolute top-1 right-1 w-4 h-4 rounded-full bg-black/70 hover:bg-red-600 text-white text-[10px] flex items-center justify-center cursor-pointer">×</button>
-            ${coverBadgeHtml}
           </div>
-        `;
-        }).join('');
+        `).join('');
         const addSquareHtml = prodImages.length < 4 ? `
           <button type="button" class="detail-add-img-trigger w-16 h-16 sm:w-[72px] sm:h-[72px] shrink-0 rounded-xl border border-dashed border-borderSubtle bg-canvas hover:bg-zinc-200/50 dark:hover:bg-zinc-800/60 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 flex items-center justify-center cursor-pointer transition" title="补传图片">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 4v16m8-8H4"/></svg>
@@ -1837,12 +1803,6 @@
         imgGrid.querySelectorAll('.detail-thumb-img').forEach((el) => {
           el.addEventListener('click', () => {
             openLightbox(prodImages, Number(el.dataset.previewIdx), true);
-          });
-        });
-        imgGrid.querySelectorAll('.set-cover-img-btn').forEach((btn) => {
-          btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            setProductCoverImage(p.id, btn.dataset.coverImg);
           });
         });
         imgGrid.querySelectorAll('.del-detail-img-btn').forEach((btn) => {
@@ -2025,19 +1985,6 @@
       $('lightboxPrevBtn').classList.toggle('hidden', imgs.length <= 1);
       $('lightboxNextBtn').classList.toggle('hidden', imgs.length <= 1);
       $('lightboxDeleteBtn').classList.toggle('hidden', !appState.lightboxCanDelete);
-      const coverBtn = $('lightboxSetCoverBtn');
-      const canSetCover = appState.lightboxCanDelete && imgs.length > 1 && !!appState.activeDetailProductId;
-      coverBtn.classList.toggle('hidden', !canSetCover);
-      if (canSetCover) {
-        const prod = appState.products.find((p) => p.id === appState.activeDetailProductId);
-        const curCover = prod ? getProductCoverImage(prod) : null;
-        const isCover = curCover && cur.id === curCover.id;
-        coverBtn.textContent = isCover ? '当前封面' : '设为封面';
-        coverBtn.disabled = !!isCover;
-        coverBtn.className = isCover
-          ? 'px-2.5 py-1.5 rounded-lg bg-emerald-600/30 border border-emerald-500/50 text-emerald-300 text-xs font-medium cursor-default'
-          : 'px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-zinc-100 text-xs font-medium cursor-pointer';
-      }
     }
 
     // =========================================================================
@@ -2793,7 +2740,6 @@
               attrs,
               verdict,
               cover_image_id: defaultCoverId,
-              cover_image_pinned: false,
               created_at: ts,
               updated_at: ts,
               deleted_at: null,
@@ -2933,7 +2879,7 @@
         const addedCount = batch.length;
         if (addedCount) {
           const prod = appState.products.find((p) => p.id === pid);
-          if (prod && (!prod.cover_image_id || (!prod.cover_image_pinned && !existing.some((i) => i.role === 'product_photo')))) {
+          if (prod && (!prod.cover_image_id || !existing.some((i) => i.role === 'product_photo'))) {
             prod.cover_image_id = batch[0].record.id;
             prod.updated_at = ts;
             batch.push({ store: 'products', record: prod });
@@ -2970,13 +2916,6 @@
         e.stopPropagation();
         if (appState.lightboxImages.length <= 1) return;
         appState.lightboxIndex = (appState.lightboxIndex + 1) % appState.lightboxImages.length;
-        renderLightbox();
-      };
-      $('lightboxSetCoverBtn').onclick = async (e) => {
-        e.stopPropagation();
-        const cur = appState.lightboxImages[appState.lightboxIndex];
-        if (!cur || !cur.id || !appState.activeDetailProductId) return;
-        await setProductCoverImage(appState.activeDetailProductId, cur.id);
         renderLightbox();
       };
       $('lightboxDeleteBtn').onclick = (e) => {
